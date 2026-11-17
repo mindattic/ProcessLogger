@@ -46,7 +46,7 @@ _Nothing recorded yet._
 | PL-T23 | 2026-10-19 | fix | closed | ProcessWatcherService fires unserialized concurrent SaveChangesAsync per process event, causing SQLite 'database is locked' failures under event bursts | a728da4 |
 | PL-T24 | 2026-10-19 | docs | closed | Update USER_STORIES.md | aa77ecd |
 | PL-T25 | 2026-10-19 | chore | closed | Archive the fully-landed MindAttic.Log/CSV-export quicksave now that /quickload has resolved it | 55589a9 |
-| PL-T26 | 2026-10-20 | docs | open | Publish ProcessLogger docs to GitHub Pages via the shared Agency DocFX pipeline: run adopt-docs-site.ps1 (README.md as home page, docs/*.md as articles, API reference only where the code builds in CI), enable Pages with build_type=workflow, set the repo homepage URL, retire tools/build-readme.ps1 and README.htm, confirm the docs Actions run is green and https://mindattic.github.io/ProcessLogger/ returns 200. Depends on MAT-T8. | — |
+| PL-T26 | 2026-10-20 | docs | closed | Publish ProcessLogger docs to GitHub Pages via the shared Agency DocFX pipeline: run adopt-docs-site.ps1 (README.md as home page, docs/*.md as articles, API reference only where the code builds in CI), enable Pages with build_type=workflow, set the repo homepage URL, retire tools/build-readme.ps1 and README.htm, confirm the docs Actions run is green and https://mindattic.github.io/ProcessLogger/ returns 200. Depends on MAT-T8. | — |
 | PL-T27 | 2026-10-22 | docs | closed | Update USER_STORIES.md | — |
 | PL-T28 | 2026-10-23 | fix | open | The logger's MindAttic.Log database grows ~1.7 GB a day: C:\Users\ryand\AppData\Roaming\MindAttic\Logging\ProcessLogger\MindAttic.Log.db holds 1,067,472 Information rows from 19 hours (2026-10-19T23:27Z..2026-10-20T18:32Z), 641,389 of them EF Core 'Executed DbCommand' lines (Microsoft.EntityFrameworkCore.Database.Command logged at Information for every insert) and ~426,000 per-process '+ [Source] Name' / '- Name ran ...ms' lines that duplicate the ProcessEvents rows already in processlogger.db; raise Microsoft.EntityFrameworkCore to Warning and drop the per-process lines to Debug so the operational log holds only lifecycle, warnings and errors, with a test that a captured process start/stop writes no Information row to MindAttic.Log (found by audit M.ORCH-T657) | — |
 | PL-T29 | 2026-10-23 | docs | closed | many billions of tokens | — |
@@ -56,7 +56,9 @@ _Nothing recorded yet._
 | PL-T33 | 2026-10-31 | chore | closed | Vault tab named after the repo: SettingsApp DisplayName 'Process Logger' -> 'ProcessLogger' | M.VALT-T75 decd9a4 |
 | PL-T34 | 2026-10-31 | chore | closed | Vault tab named after the repo: 'Process Logger' -> 'ProcessLogger' | M.VALT-T78 decd9a4 (manifest regenerated, no new commit) |
 | PL-T35 | 2026-10-31 | docs | closed | Update USER_STORIES.md | — |
-| PL-T36 | 2026-11-02 | docs | open | Adopt MindAttic.Agency docs-site pipeline, publish README to GitHub Pages (HOUSE-LAW-14) | — |
+| PL-T36 | 2026-11-02 | docs | closed | Adopt MindAttic.Agency docs-site pipeline, publish README to GitHub Pages (HOUSE-LAW-14) | — |
 | PL-T37 | 2026-11-02 | fix | closed | Bughunt sweep, two passes: find and fix real bugs across tracked source (user request 2026-11-02) | — |
 | PL-T38 | 2026-11-02 | fix | closed | Fix the open items the 2026-11-02 bughunt left for decision (normalize process Name with .exe, upgrade late WMI start to Both) | — |
 | PL-T39 | 2026-11-10 | chore | closed | Crash recovery: commit the command-catalog sync (.agent/commands/*.md) and regenerated docs/USER_STORIES.md left uncommitted by the session crash | — |
+| PL-T40 | 2026-11-10 | chore | closed | Adopt the shared docs-site pipeline: turn on GitHub Pages | — |
+| PL-T41 | 2026-11-17 | docs | closed | Update USER_STORIES.md | — |
