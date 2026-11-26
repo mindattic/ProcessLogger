@@ -43,10 +43,12 @@ Prerequisites: Windows, the .NET 10 SDK, the Microsoft Edge WebView2 runtime, an
 ```powershell
 git clone https://github.com/mindattic/ProcessLogger.git
 cd ProcessLogger
-powershell -ExecutionPolicy Bypass -File .\run.ps1 -Launch
+powershell -ExecutionPolicy Bypass -File .\run.ps1 -Redeploy -RunRelease
 ```
 
-`run.ps1` publishes both apps in Release to `C:\Apps\ProcessLogger\Cli` and `C:\Apps\ProcessLogger\Frontend` and, with `-Launch`, starts them. It only republishes an app whose source changed since its last deploy; `-Force` does a clean rebuild of both. Every run also writes `C:\Apps\ProcessLogger\run.bat` (`run.ps1 -LauncherOnly` writes just that); point a desktop shortcut at it. Double-clicked, it opens a menu: **1) Deploy & Run** (runs `run.ps1 -Force`, then starts both apps) or **2) Run** (starts the deployed apps as they are). Windows shows a UAC prompt for the logger, which is marked `requireAdministrator` in its manifest. When it is running, the logger console shows:
+`run.bat` (or `run.ps1`) opens the MindAttic standard run menu (the shared `deploy-lib.ps1`): `1) Redeploy` publishes both apps to `R:\MindAttic\Apps\ProcessLogger\Debug` (framework-dependent) and `R:\MindAttic\Apps\ProcessLogger\Release` (self-contained single-file exes), `2) Run Debug` and `3) Run Release` open the viewer (`ProcessLogger.Frontend.exe`) from that folder, and `13` is Deploy & Run. Switches skip the menu: `-Redeploy`, `-RunDebug`, `-RunRelease`, `-DryRun`; the older `-Force` and `-Launch` still work and mean `-Redeploy` and `-RunRelease`. Point a desktop shortcut at the repo's `run.bat`.
+
+Start the logger from the same folder: `ProcessLogger.Cli.exe`. Windows shows a UAC prompt for it, because it is marked `requireAdministrator` in its manifest. When it is running, the logger console shows:
 
 ```text
 ProcessLogger is watching. Press Ctrl+C to stop.
