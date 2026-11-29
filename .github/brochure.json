@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "kind": "tool",
+  "tagline": "Catch whatever stole focus from your game.",
+  "summary": "ProcessLogger records every Windows process start and exit, even ones that live for a fraction of a second, along with memory peaks and every foreground-window change, and lets you search it all in a filterable viewer.",
+  "pitchTitle": "Find the window that was gone before you could see it",
+  "pitch": [
+    "A window flashes up and your full-screen game drops to the desktop. Task Manager shows nothing, because whatever did it lived for half a second. ProcessLogger exists to answer exactly that question: what just ran, who started it, and what took the foreground.",
+    "It is a pair of small Windows apps. An elevated background logger watches the kernel's own process events through ETW, cross-checks them against WMI, and writes every process lifecycle and focus change to a local SQLite database. A viewer lets you filter, sort and export that record.",
+    "Each row carries the parent process, the executable path, the command line, the main window title and how heavy the process was: peak working set, peak private bytes and its last working set before exit. Everything stays in one file under your own profile, and nothing is sent anywhere."
+  ],
+  "audience": [
+    { "title": "Gamers losing full-screen focus", "text": "Leave the logger running, wait for the next drop to the desktop, then look up exactly what launched at that moment." },
+    { "title": "Power users and troubleshooters", "text": "See short-lived updaters, helpers and scheduled tasks that never stay open long enough to catch by eye." },
+    { "title": "Developers", "text": "Watch the full process tree your build, installer or test run spawns, with command lines and memory peaks." }
+  ],
+  "features": [
+    { "title": "Kernel-level capture", "text": "The ETW kernel process trace sees processes as they are created and destroyed, so nothing slips through between polls." },
+    { "title": "Two sources, reconciled", "text": "WMI runs as a redundant cross-check and a fallback. Reports of the same PID are merged, and each row says whether `Etw`, `Wmi` or `Both` saw it." },
+    { "title": "Who started it", "text": "Parent process name, full executable path and command line on every row, plus the main window's title when it has one." },
+    { "title": "How heavy it was", "text": "Memory sampled every 50 ms while a process lives: peak working set, peak private bytes, final working set and the sample count." },
+    { "title": "A focus log", "text": "A foreground hook records each window that takes focus, with its process, title, and the times it gained and lost focus." },
+    { "title": "A filterable viewer", "text": "Processes and Focus tabs with include and exclude filters (partial, exact or regex), per-column value filters, sorting, remembered column widths and auto-refresh." },
+    { "title": "Export what you see", "text": "**Export CSV** writes exactly the filtered, sorted rows on screen to a file you choose." },
+    { "title": "Local and private", "text": "One SQLite database in WAL mode under your own profile, so the viewer reads while the logger writes and nothing leaves the machine." }
+  ],
+  "stepsTitle": "From mystery to answer",
+  "steps": [
+    { "title": "Start the logger", "text": "Run `ProcessLogger.Cli.exe` and accept the administrator prompt; it reports that it is watching." },
+    { "title": "Reproduce the problem", "text": "Play, work or wait as normal until the window steals focus again." },
+    { "title": "Open the viewer", "text": "Switch to the viewer, check the Focus tab for the moment it happened and filter Processes to the same time." },
+    { "title": "Read the row", "text": "Name, parent, path, command line and lifetime tell you what it was and what launched it." }
+  ],
+  "quickstart": {
+    "title": "Build and launch",
+    "text": "Needs Windows, the .NET 10 SDK, the WebView2 runtime and an administrator account (ETW and WMI tracing need elevation).",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/ProcessLogger.git\ncd ProcessLogger\npowershell -ExecutionPolicy Bypass -File .\\run.ps1 -Redeploy -RunRelease"
+  },
+  "screenshots": [
+    { "src": "docs/images/viewer-toolbar.png", "caption": "The Processes tab: include and exclude filters, match mode, row count and sortable, filterable columns.", "alt": "ProcessLogger viewer showing the Processes and Focus tabs, filter boxes and column headers from Name to Source" }
+  ],
+  "stack": ["C#", ".NET 10", "ETW", "WMI", "WPF", "WebView2", "SQLite"],
+  "ecosystem": {
+    "text": "ProcessLogger's own operational logging goes through MindAttic.Log into its own database, kept apart from the process record. It deploys with the shared MindAttic run menu like every other app in the family.",
+    "related": [
+      { "name": "MindAttic.Log", "text": "The family's structured logging library" },
+      { "name": "Unstuck", "text": "Recovers a Windows desktop that stopped responding" },
+      { "name": "RusNet", "text": "Maps every device on your network" }
+    ]
+  },
+  "status": {
+    "stage": "Working",
+    "headline": "Capture and viewing work; tuning it to run for weeks",
+    "text": "Process and focus capture, reconciliation, memory sampling and the viewer all work today. The milestone makes the logger lean enough to leave running for weeks with a quiet operational log, adds tests for the reconciler's edge cases, and finishes the move to the shared deploy.",
+    "milestone": "Lean logger: a quiet operational log, a trusted reconciler and one standard deploy."
+  },
+  "callToAction": "Find out what really ran"
+}
