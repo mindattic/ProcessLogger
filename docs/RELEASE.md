@@ -45,3 +45,4 @@ exit (ETW + WMI, reconciled) and every foreground change to SQLite, and a WebVie
 ## 7. Decision record
 - 2026-11-27 — charter drafted from README/code/tickets; Legion vote: Approve, unanimous among voters that answered (plurality quorum reached), no dissent (9 of 9).
 - Triage: 13 open → done 1 (PL-T43), duplicate 0, wont-do 8, kept 4 (PL-T28, T9, T7, T44), new 1 (PL-T52 README limitations).
+- 2026-11-30 — MAT-T360 consolidation (MAT-T394): 12 open → done 0, superseded 0, wont-do 0, kept 12; PL-T51 and T52 now target docs/overview.md. Spec: built 6, active 5, next milestones 0 — MS-69 is the finished product. Permanent rejections moved to docs/SPEC.md §2.2.

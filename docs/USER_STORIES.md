@@ -71,5 +71,17 @@ _Nothing recorded yet._
 | PL-T48 | 2026-11-27 | feature | open | The viewer stops writing %TEMP%\processlogger-debug.log and logs to MindAttic.Log | — |
 | PL-T49 | 2026-11-27 | feature | open | NUnit coverage of the watcher/reconciler edge cases | — |
 | PL-T50 | 2026-11-27 | feature | open | ProcessLogger runs only from R:\MindAttic\Apps\ProcessLogger; the old C: deploy is removed | — |
-| PL-T51 | 2026-11-27 | feature | open | README limitations match the code | — |
-| PL-T52 | 2026-11-27 | docs | open | README's Limitations still says the viewer always opens the default database and ignores a custom DatabasePath; e8cfff5 (PL-T31) made the viewer honour it. Fix that line and check the rest of Limitations and Configuration against the code | — |
+| PL-T51 | 2026-11-27 | feature | open | docs/overview.md limitations match the code | — |
+| PL-T52 | 2026-11-27 | docs | open | docs/overview.md Limitations still says the viewer always opens the default database and ignores a custom DatabasePath; e8cfff5 (PL-T31) made the viewer honour it. Fix that line and check the rest of Limitations and Configuration against the code | — |
+| PL-T53 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | a21825e |
+| PL-T54 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
+| PL-T55 | 2026-11-30 | feature | closed | Every process start and exit, even sub-second, and every foreground change, recorded locally | built |
+| PL-T56 | 2026-11-30 | feature | closed | ETW and WMI reconciled, memory peaks, focus log | built |
+| PL-T57 | 2026-11-30 | feature | closed | The ETW kernel trace and WMI both report starts and exits; two reports of one process within 250 ms become one row with source Both | built: ProcessWatcherService; 133c6e6 (PL-T38); ProcessWatcherServiceTests |
+| PL-T58 | 2026-11-30 | feature | closed | Each row carries parent, path, command line, duration and memory peaks from the 50 ms sampler | built: ProcessEvent model, MemorySamplerService |
+| PL-T59 | 2026-11-30 | feature | closed | Every foreground change is recorded with process and window title next to what was running | built: FocusWatcherService, FocusEventQueryServiceTests |
+| PL-T60 | 2026-11-30 | feature | closed | A WebView2 viewer filters and sorts the record | built |
+| PL-T61 | 2026-11-30 | feature | closed | Filter, sort and open the process and focus record | built |
+| PL-T62 | 2026-11-30 | feature | closed | The viewer filters by name (either spelling), time and source, and sorts the results | built: ProcessLogger.Frontend, ProcessEventQueryService; 133c6e6 |
+| PL-T63 | 2026-11-30 | feature | closed | The shared run menu publishes both apps to R: | built |
+| PL-T64 | 2026-11-30 | feature | closed | Redeploy, Run Debug, Run Release | built |

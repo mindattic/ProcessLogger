@@ -8,6 +8,10 @@ Catch whatever stole focus from your game: ProcessLogger records every Windows p
 
 A window flashes up and your full-screen game drops to the desktop. Task Manager shows nothing, because whatever did it lived for half a second. ProcessLogger is a pair of small Windows apps that answer that question: a background logger that writes every process lifecycle and focus change to a local SQLite database, and a viewer to search it.
 
+## Scope
+
+The complete product, built or not, is written down in [SPEC.md](SPEC.md): every epic, feature and story, each marked built or with the milestone that delivers it, plus what is never in the product. The current finish line is [RELEASE.md](RELEASE.md).
+
 ## Why
 
 - Find the process that launched and exited before you could see it; the kernel trace catches processes that live only a fraction of a second.
