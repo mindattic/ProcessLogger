@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` ProcessLogger is a **product** (an app): it uses the platform for settings, logging, scheduling and shipping and owns none of those concerns.
+
 ProcessLogger catches whatever stole focus. An elevated logger records every Windows process start and exit, even
 sub-second ones (ETW kernel trace and WMI, reconciled into one row), with memory peaks, and every foreground change,
 into one local SQLite file; a WebView2 viewer searches it. The finished product runs for weeks without bloating its
@@ -68,15 +70,15 @@ operational log, has its reconciler's edge cases tested, and lives only on R:.
 - **Viewer stops writing %TEMP%** — PL-T9 — MS-69
   Acceptance: `processlogger-debug.log` is gone; the viewer logs to MindAttic.Log.
 
-### E5. Trust and tidy — PL-T46 — MS-69
-#### F5.1 Reconciler tests — PL-T49 — MS-69
+### E5. Proven and installed on R: — PL-T46 — MS-69
+#### F5.1 Watcher edge cases proven — PL-T49 — MS-69
 - **Watcher edge cases tested** — PL-T7 — MS-69
   Acceptance: NUnit covers the source filter, never-seen stops, path fill from a second source, duration, memory
   fields on stop, events after Dispose, and no duplicate rows for one PID.
 #### F5.2 R:-only deploy — PL-T50 — MS-69
 - **Remove the C: deploy** — PL-T44 — MS-69
   Acceptance: `C:\Apps\ProcessLogger` does not exist.
-#### F5.3 Overview current — PL-T51 — MS-69
+#### F5.3 Polish and release 1.0 — PL-T51 — MS-69
 - **Limitations match the code** — PL-T52 — MS-69
 
 ## 5. Non-functional requirements
@@ -85,6 +87,7 @@ operational log, has its reconciler's edge cases tested, and lives only on R:.
 - The operational log grows by lifecycle events only.
 
 ## 6. Interfaces and dependencies
+Platform concerns it uses (`docs/ECOSYSTEM.md`): settings — **MindAttic.Vault** (per-machine settings); logging — **MindAttic.Log** (operational log); scheduled jobs — **MindAttic.Scheduler** (logon start); shipping — the shared run menu (`run.ps1` to R:).
 - **MindAttic.Vault** (per-machine settings), **MindAttic.Log** (operational log), **MindAttic.Scheduler** (logon start).
 - Windows ETW kernel trace, WMI, SetWinEventHook, WebView2.
 
@@ -96,3 +99,4 @@ operational log, has its reconciler's edge cases tested, and lives only on R:.
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from BIBLE, RELEASE, the code and the ticket history; MS-69 confirmed as the finished product | MAT-T394 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 1 bucket reworded to an outcome (PL-T46 was "Trust and tidy"), 2 requires added, 1 cross-repo task re-seated (PL-T44 from MAT-T261 to PL-T50, related link kept) | MAT-T465 |

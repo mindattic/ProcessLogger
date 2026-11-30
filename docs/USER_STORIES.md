@@ -66,12 +66,12 @@ _Nothing recorded yet._
 | PL-T43 | 2026-11-26 | feature | closed | ProcessLogger: adopt (or confirm) the shared run menu over deploy-lib.ps1, run Redeploy, and confirm its exe lands and starts at R:\MindAttic\Apps\ProcessLogger\Debug and \Release; repoint anything in the repo still naming an old deploy path. Outcome: both builds exist under R: and launch | already done: abeaf18 (MAT-T302) run menu; exes in R:\MindAttic\Apps\ProcessLogger\Debug and \Release |
 | PL-T44 | 2026-11-26 | chore | open | Delete the old C:\Apps\ProcessLogger deploy now that R:\MindAttic\Apps\ProcessLogger runs from both Debug and Release. Outcome: the folder is gone | — |
 | PL-T45 | 2026-11-27 | feature | open | The MindAttic.Log database stops growing ~1.7 GB a day and the viewer logs there too | — |
-| PL-T46 | 2026-11-27 | feature | open | Reconciler tests, R:-only deploy and a README that states the truth | — |
+| PL-T46 | 2026-11-27 | feature | open | ProcessLogger is proven and installed: the watcher's edge cases are covered by tests, it runs only from R:, and the docs state the truth | — |
 | PL-T47 | 2026-11-27 | feature | open | EF Core and per-process lines drop below Information in the operational log | — |
 | PL-T48 | 2026-11-27 | feature | open | The viewer stops writing %TEMP%\processlogger-debug.log and logs to MindAttic.Log | — |
-| PL-T49 | 2026-11-27 | feature | open | NUnit coverage of the watcher/reconciler edge cases | — |
-| PL-T50 | 2026-11-27 | feature | open | ProcessLogger runs only from R:\MindAttic\Apps\ProcessLogger; the old C: deploy is removed | — |
-| PL-T51 | 2026-11-27 | feature | open | docs/overview.md limitations match the code | — |
+| PL-T49 | 2026-11-27 | feature | open | The watcher and reconciler behave correctly in every capture-source edge case, proven by tests | — |
+| PL-T50 | 2026-11-27 | feature | open | ProcessLogger runs only from R:\MindAttic\Apps\ProcessLogger; no C: install is left | — |
+| PL-T51 | 2026-11-27 | feature | open | MS-69 closes: the overview states the real limitations and the owner signs off | — |
 | PL-T52 | 2026-11-27 | docs | open | docs/overview.md Limitations still says the viewer always opens the default database and ignores a custom DatabasePath; e8cfff5 (PL-T31) made the viewer honour it. Fix that line and check the rest of Limitations and Configuration against the code | — |
 | PL-T53 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | a21825e |
 | PL-T54 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
