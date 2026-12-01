@@ -40,9 +40,9 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `ProcessLogger.Core/Memory/MemorySamplerService.cs` | PL-T58 | assigned | 50 ms memory sampler |
 | `ProcessLogger.Core/Options/ProcessLoggerOptions.cs` | PL-T31 | assigned | Vault settings app |
 | `ProcessLogger.Core/Query/FocusEventQuery.cs` | PL-T62 | assigned | Focus query record |
-| `ProcessLogger.Core/Query/FocusEventQueryService.cs` | PL-T62 | assigned | Focus queries; its unused SortBy is task PL-T72 |
+| `ProcessLogger.Core/Query/FocusEventQueryService.cs` | PL-T62 | assigned | Focus queries; the viewer passes its sort through since PL-T72 |
 | `ProcessLogger.Core/Query/ProcessEventQuery.cs` | PL-T62 | assigned | Process query record |
-| `ProcessLogger.Core/Query/ProcessEventQueryService.cs` | PL-T62 | assigned | Process queries; its unused SortBy is task PL-T72 |
+| `ProcessLogger.Core/Query/ProcessEventQueryService.cs` | PL-T62 | assigned | Process queries; the viewer passes its sort through since PL-T72 |
 | `ProcessLogger.Core/Query/TextFilter.cs` | PL-T62 | assigned | Include and exclude filter (pre-tree PL-T38) |
 | `ProcessLogger.Frontend/App.xaml` | PL-T61 | assigned | Application markup |
 | `ProcessLogger.Frontend/App.xaml.cs` | PL-T61 | assigned | Viewer root, all of E2 today (joins E4 once PL-T9 adds MindAttic.Log); history named PL-T31 |

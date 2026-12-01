@@ -31,6 +31,8 @@
     process: {
       idKey: 'processId',
       defaultSort: { col: 'OpenedUtc', desc: true },
+      // Columns ProcessEventSortColumn names: the database sorts these before taking the top N.
+      serverSort: ['OpenedUtc', 'ClosedUtc', 'DurationMs', 'Name', 'PeakWorkingSetBytes'],
       columns: {
         Name: { kind: 'value', fmt: fmtText },
         Title: { kind: 'value', fmt: fmtText },
@@ -49,6 +51,8 @@
     focus: {
       idKey: 'processId',
       defaultSort: { col: 'FocusedAtUtc', desc: true },
+      // Columns FocusEventSortColumn names.
+      serverSort: ['FocusedAtUtc', 'FocusLostAtUtc', 'ProcessName'],
       columns: {
         ProcessName: { kind: 'value', fmt: fmtText },
         ProcessId: { kind: 'value', fmt: fmtNumber },
@@ -149,6 +153,11 @@
       includeMode: $(prefix + '-match-mode').value,
       excludeMode: $(prefix + '-match-mode').value,
       take: parseInt($(prefix + '-take').value, 10) || 100,
+      // The database sorts before it takes the top N (PL-T72), so sorting by Peak WS shows the heaviest rows in
+      // the record, not the heaviest of the newest N. Columns it can't sort fall back to the default order there,
+      // and visibleRows() then orders the loaded rows.
+      sortBy: state[entity].sortCol,
+      descending: state[entity].sortDesc,
     });
     setError(entity, null);
   }
@@ -474,6 +483,9 @@
       var label = document.createElement('span');
       label.className = 'th-label';
       label.textContent = th.textContent;
+      label.title = ENTITIES[entity].serverSort.indexOf(col) >= 0
+        ? 'Sort: the database orders the whole record, then the top rows load'
+        : 'Sort: orders only the rows loaded';
 
       var glyph = document.createElement('span');
       glyph.className = 'sort-glyph';
@@ -501,6 +513,7 @@
         if (state[entity].sortCol === col) state[entity].sortDesc = !state[entity].sortDesc;
         else { state[entity].sortCol = col; state[entity].sortDesc = true; }
         renderTable(entity);
+        queryEntity(entity);
       });
 
       th.textContent = '';
@@ -515,6 +528,7 @@
       state[entity].sortCol = ENTITIES[entity].defaultSort.col;
       state[entity].sortDesc = ENTITIES[entity].defaultSort.desc;
       renderTable(entity);
+      queryEntity(entity);
     });
     $(entity + '-export-csv').addEventListener('click', function () { exportCsv(entity); });
   }

@@ -109,7 +109,9 @@ public partial class MainWindow : Window
             var query = new ProcessEventQuery(
                 Include: ReadFilter(msg, "include", "includeMode"),
                 Exclude: ReadFilter(msg, "exclude", "excludeMode"),
-                Take: msg["take"]?.GetValue<int>() ?? 100);
+                Take: msg["take"]?.GetValue<int>() ?? 100,
+                SortBy: ReadSort(msg, ProcessEventSortColumn.OpenedUtc, out var descending),
+                Descending: descending);
 
             var rows = await _processQueryService.QueryAsync(query);
             await PostAsync("onProcessRows", rows);
@@ -127,7 +129,9 @@ public partial class MainWindow : Window
             var query = new FocusEventQuery(
                 Include: ReadFilter(msg, "include", "includeMode"),
                 Exclude: ReadFilter(msg, "exclude", "excludeMode"),
-                Take: msg["take"]?.GetValue<int>() ?? 100);
+                Take: msg["take"]?.GetValue<int>() ?? 100,
+                SortBy: ReadSort(msg, FocusEventSortColumn.FocusedAtUtc, out var descending),
+                Descending: descending);
 
             var rows = await _focusQueryService.QueryAsync(query);
             await PostAsync("onFocusRows", rows);
@@ -136,6 +140,19 @@ public partial class MainWindow : Window
         {
             await PostErrorAsync("queryFocus", ex.Message);
         }
+    }
+
+    /// <summary>The column the database sorts by before taking the newest/top N rows. A column the query service can't
+    /// sort (e.g. Title) falls back to the default, newest first, and the viewer then orders only the rows it loaded.</summary>
+    private static TSort ReadSort<TSort>(JsonNode msg, TSort fallback, out bool descending) where TSort : struct, Enum
+    {
+        if (Enum.TryParse<TSort>(msg["sortBy"]?.GetValue<string>(), ignoreCase: false, out var col) && Enum.IsDefined(col))
+        {
+            descending = msg["descending"]?.GetValue<bool>() ?? true;
+            return col;
+        }
+        descending = true;
+        return fallback;
     }
 
     private static TextFilter? ReadFilter(JsonNode msg, string textField, string modeField)
