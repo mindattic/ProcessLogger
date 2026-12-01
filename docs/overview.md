@@ -27,7 +27,7 @@ Logger (`ProcessLogger.Cli`):
 
 - **ETW kernel process trace** (the NT Kernel Logger session, via TraceEvent). The kernel raises these events as part of process creation and exit, so nothing is missed between polls.
 - **WMI process trace** (`Win32_ProcessStartTrace` and `Win32_ProcessStopTrace`) as a redundant cross-check and as the fallback when another tool already owns the kernel session.
-- **Reconciler:** if both sources report the same PID within 250 ms they are merged into one row (preferring ETW's richer path and command line), and the Source column reads `Both`; otherwise it reads `Etw` or `Wmi`. A second source that confirms the same process later (WMI runs 1-2 s behind ETW) still upgrades its row to `Both`, while the process runs or up to 5 s after its start once it has exited. Names are stored with `.exe` whichever source reported first (ETW alone omits it); name filters match either spelling, so older rows without `.exe` still match.
+- **Reconciler:** if both sources report the same PID within the reconcile window (250 ms by default) they are merged into one row (preferring ETW's richer path and command line), and the Source column reads `Both`; otherwise it reads `Etw` or `Wmi`. A second source that confirms the same process later (WMI runs 1-2 s behind ETW) still upgrades its row to `Both`, while the process runs or up to 5 s after its start once it has exited. Names are stored with `.exe` whichever source reported first (ETW alone omits it); name filters match either spelling, so older rows without `.exe` still match.
 - **Memory sampling** every 50 ms while a process is alive (up to 200 samples): peak working set, peak private bytes, final working set and the sample count.
 - **Window title** of the process's main window, sampled shortly after start (best effort).
 - **Focus log:** a `SetWinEventHook` foreground hook records each window that takes focus, with its process, title, and focused and lost times.
@@ -62,22 +62,17 @@ Leave the logger running, reproduce the problem, then switch to the viewer and f
 
 ## Configuration
 
-The logger reads `appsettings.json` next to `ProcessLogger.Cli.exe`:
+Settings live in MindAttic Vault, per machine, in `%LOCALAPPDATA%\MindAttic\ProcessLogger\settings.json`, and are edited on ProcessLogger's tab in MindAttic.Vault.Desktop (the viewer's cog opens it). The first start writes the defaults and a `settings.manifest.json` beside them so the tab can render; `ProcessLogger.Cli.exe --write-settings-manifest` does the same and exits.
 
-```json
-{
-  "ProcessLogger": {
-    "EnabledSources": "Both",
-    "DatabasePath": null
-  }
-}
-```
+| Setting | Default | Meaning | Takes effect |
+|---|---|---|---|
+| Capture sources (`enabledSources`) | Both | `None`, `Etw`, `Wmi` or `Both`; `None` records nothing | next logger start |
+| Database file (`databasePath`) | empty | SQLite file the logger writes and the viewer reads; empty means `%LOCALAPPDATA%\MindAttic\ProcessLogger\processlogger.db` | next start of each app |
+| Reconcile window (ms) (`reconcileWindowMs`) | 250 | 0 to 10000; how long to wait for the second source to confirm a PID before writing a single-source row | next logger start |
+| Auto-refresh (seconds) (`refreshIntervalSeconds`) | 3 | 1 to 1200; how often the viewer re-reads the database | when you switch back to the viewer |
+| Theme (`theme`) | System | `System`, `Light` or `Dark` for the viewer | when you switch back to the viewer |
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `EnabledSources` | `Both` | Which capture sources run: `Etw`, `Wmi` or `Both` |
-| `DatabasePath` | `null` | SQLite file path; `null` means `%LOCALAPPDATA%\MindAttic\ProcessLogger\processlogger.db` |
-| `ReconcileWindowMs` | `250` | How long to wait for the second source to confirm a PID before writing a single-source row |
+`appsettings.json` next to `ProcessLogger.Cli.exe` now holds only log levels. A `ProcessLogger` section left in it from before the Vault move is imported once, on the first start that finds no Vault settings file, and ignored after that.
 
 The database runs in SQLite WAL mode, so the viewer can read while the logger writes.
 
@@ -113,7 +108,7 @@ dotnet build ProcessLogger.slnx
 dotnet test ProcessLogger.Tests
 ```
 
-The NUnit tests cover the reconciling watcher (with a fake capture source), the process and focus query services against SQLite, and the MindAttic.Log integration (logging lands in its own database, and Phase 1 rows migrate across). The build treats warnings as errors (`Directory.Build.props`).
+The NUnit tests cover the reconciling watcher and its edge cases (with a fake capture source), the process and focus query services against SQLite, every Vault setting (`LampSettingsTests`, one test per setting), and the MindAttic.Log integration (logging lands in its own database, Phase 1 rows migrate across, and a captured process writes no Information row). The build treats warnings as errors (`Directory.Build.props`).
 
 ## Project layout
 
@@ -128,7 +123,7 @@ The NUnit tests cover the reconciling watcher (with a fake capture source), the 
 
 - Windows only, and the logger must run elevated.
 - Only one NT Kernel Logger session can exist system-wide. If another tool owns it, the ETW source logs an error and stays off, and WMI carries on alone (WMI has about 1 to 2 seconds of startup latency and can drop rapid bursts).
-- The viewer always opens the default database path; a custom `DatabasePath` in the logger's settings is not picked up by the viewer.
+- The logger reads its settings once at start, and the viewer reads the database file once at start: change either, and restart that app for it to apply.
 - Window titles are best effort: background and console processes have none, and a GUI window may not exist yet when it is sampled.
 
 ## Documentation
