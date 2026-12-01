@@ -90,7 +90,7 @@ _Nothing recorded yet._
 | PL-T67 | 2026-12-01 | feature | closed | As the owner, I want the logger's own lines written to MindAttic.Log's standalone database, with phase-1 rows moved out of processlogger.db, so that the record holds only processes | 0e0a345, 16d7d18 |
 | PL-T68 | 2026-12-01 | feature | closed | As the owner, I want the viewer's current, filtered table exported to CSV through MindAttic.Export, so that I can take a slice elsewhere | 0e0a345 |
 | PL-T69 | 2026-12-01 | feature | closed | As the owner, I want the viewer to auto-refresh, switch light and dark, keep resizable column widths and show a focus tab, so that the record stays readable while I work | 7a29fc0, 440cd5f |
-| PL-T70 | 2026-12-01 | chore | open | Abstract and rebuild the repo's quickload hook: point the hook setting at mindattic-agent-standard's shared copy and delete the drifted local copy | — |
+| PL-T70 | 2026-12-01 | chore | closed | Abstract and rebuild the repo's quickload hook: point the hook setting at mindattic-agent-standard's shared copy and delete the drifted local copy | 172cb24 |
 | PL-T71 | 2026-12-01 | chore | open | Abstract and rebuild the viewer's chrome: the hand-rolled light and dark tokens, settings modal, icon buttons, range slider and theme select come from MindAttic.Components web | — |
 | PL-T72 | 2026-12-01 | chore | closed | Remove the query services' unused server-side SortBy (or wire it through), since the viewer sorts only the newest rows it fetched | bf75a80 |
 | PL-T73 | 2026-12-01 | feature | open | Membrane of E4: quiet levels (PL-T47) and the viewer's move to MindAttic.Log (PL-T48) meet in the one log database both products write | — |
