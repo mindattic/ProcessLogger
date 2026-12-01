@@ -5,7 +5,7 @@ Every tracked source file and the ticket in this repo's tree that accounts for i
 `tickets ledger ProcessLogger`. Rows marked `assigned`
 are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
 
-**Accounted: 48 of 48 files (100%).** Unseated: 0. Unaccounted: 0.
+**Accounted: 50 of 50 files (100%).** Unseated: 0. Unaccounted: 0.
 
 ## Assigned
 
@@ -90,6 +90,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `ProcessLogger.Core/Focus/FocusWatcherService.cs` | accounted | PL-T59 | assigned |  |
 | `ProcessLogger.Core/Focus/NativeFocusMethods.cs` | accounted | PL-T59 | assigned |  |
 | `ProcessLogger.Core/Interop/NativeProcessMethods.cs` | accounted | PL-T56 | assigned |  |
+| `ProcessLogger.Core/Logging/OperationalLogPolicy.cs` | accounted | PL-T28 | assigned |  |
 | `ProcessLogger.Core/Memory/MemorySample.cs` | accounted | PL-T58 | assigned |  |
 | `ProcessLogger.Core/Memory/MemorySamplerService.cs` | accounted | PL-T58 | assigned |  |
 | `ProcessLogger.Core/Options/ProcessLoggerOptions.cs` | accounted | PL-T31 | assigned |  |
@@ -111,6 +112,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `ProcessLogger.Tests/LampSettingsTests.cs` | accounted | PL-T31 | assigned |  |
 | `ProcessLogger.Tests/MindAtticLogIntegrationTests.cs` | accounted | PL-T67 | assigned |  |
 | `ProcessLogger.Tests/ProcessEventQueryServiceTests.cs` | accounted | PL-T62 | assigned |  |
+| `ProcessLogger.Tests/ProcessWatcherServiceEdgeCaseTests.cs` | accounted | PL-T7 | assigned |  |
 | `ProcessLogger.Tests/ProcessWatcherServiceTests.cs` | accounted | PL-T57 | assigned |  |
 | `ProcessLogger.Tests/TestDbContextFactory.cs` | accounted | PL-T66 | assigned |  |
 | `run.ps1` | accounted | PL-T43 | assigned |  |
