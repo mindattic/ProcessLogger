@@ -72,12 +72,15 @@ public sealed class ProcessWatcherService : IDisposable
         var entry = new PendingProcess(evt);
         if (!_active.ContainsKey(evt.ProcessId)
             && _recentlyClosed.TryGetValue(evt.ProcessId, out var closed)
-            && (closed.Seen & evt.Source) == 0)
+            && IsLateConfirmation(closed.Entry, evt))
         {
-            // The other source's late report of a process that has already exited and been
-            // recorded - not a new process (a reused PID would be reported again by the source
-            // that already saw the old one). Within a few seconds it confirms that row: mark it Both.
-            if (IsLateConfirmation(closed.Entry, evt))
+            // A late report of a process that has already exited and been recorded - not a new
+            // process (a genuinely reused PID would be reported outside this window, or under a
+            // different image name). If it's the other source confirming the row for the first
+            // time, mark it Both; if it's the same source repeating itself (e.g. WMI re-delivering
+            // a start it already contributed), there's nothing left to do - either way, it's not a
+            // second row.
+            if ((closed.Seen & evt.Source) == 0)
             {
                 lock (closed.Entry.Gate)
                 {
