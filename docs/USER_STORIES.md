@@ -96,3 +96,4 @@ _Nothing recorded yet._
 | PL-T73 | 2026-12-01 | feature | open | Membrane of E4: quiet levels (PL-T47) and the viewer's move to MindAttic.Log (PL-T48) meet in the one log database both products write | — |
 | PL-T74 | 2026-12-01 | feature | open | Membrane of E5: the edge-case proof (PL-T49), the R:-only install (PL-T50) and the true docs (PL-T51) meet in one install from R: whose behaviour the docs describe | — |
 | PL-T75 | 2026-12-01 | feature | wont-do | Quiet log levels works as one: wire its stories together and prove the feature's acceptance end to end | — |
+| PL-T76 | 2026-12-01 | fix | closed | The viewer's cog opens Vault.Desktop and its refresh interval and theme persist there, as PL-T31 claimed but never delivered | de774c6 |
