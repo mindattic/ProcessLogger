@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace ProcessLogger.Core.Logging;
@@ -17,12 +18,33 @@ public static class OperationalLogPolicy
         "System",
     ];
 
+    /// <summary>The names of Serilog's <c>SerilogLoggerProvider</c> (its alias and its type), which MindAttic.Log
+    /// writes through; a rule names a provider by either.</summary>
+    public static readonly IReadOnlyList<string> SerilogProviderNames =
+    [
+        "Serilog",
+        "Serilog.Extensions.Logging.SerilogLoggerProvider",
+    ];
+
     /// <summary>Information and above in general; <see cref="QuietCategories"/> at Warning.</summary>
+    /// <remarks>
+    /// Each quiet rule is added twice: once for every provider and once scoped to Serilog. Serilog's
+    /// <c>AddSerilog(ILoggingBuilder)</c> registers its own provider-scoped rule (minimum Trace), and a
+    /// provider-scoped rule outranks every unscoped one, so without the scoped copies the MindAttic.Log database
+    /// would still receive EF Core's Information lines (found by PL-T9's recorded run).
+    /// </remarks>
     public static ILoggingBuilder AddOperationalLogPolicy(this ILoggingBuilder logging)
     {
         logging.SetMinimumLevel(LogLevel.Information);
-        foreach (var category in QuietCategories)
-            logging.AddFilter(category, LogLevel.Warning);
+        logging.Services.Configure<LoggerFilterOptions>(options =>
+        {
+            foreach (var category in QuietCategories)
+            {
+                options.Rules.Add(new LoggerFilterRule(null, category, LogLevel.Warning, null));
+                foreach (var provider in SerilogProviderNames)
+                    options.Rules.Add(new LoggerFilterRule(provider, category, LogLevel.Warning, null));
+            }
+        });
         return logging;
     }
 }
