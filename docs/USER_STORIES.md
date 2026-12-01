@@ -71,8 +71,8 @@ _Nothing recorded yet._
 | PL-T48 | 2026-11-27 | feature | closed | The viewer stops writing %TEMP%\processlogger-debug.log and logs to MindAttic.Log | children done |
 | PL-T49 | 2026-11-27 | feature | closed | The watcher and reconciler behave correctly in every capture-source edge case, proven by tests | children done |
 | PL-T50 | 2026-11-27 | feature | closed | ProcessLogger runs only from R:\MindAttic\Apps\ProcessLogger; no C: install is left | children done |
-| PL-T51 | 2026-11-27 | feature | open | MS-69 closes: the overview states the real limitations and the owner signs off | — |
-| PL-T52 | 2026-11-27 | docs | open | docs/overview.md Limitations still says the viewer always opens the default database and ignores a custom DatabasePath; e8cfff5 (PL-T31) made the viewer honour it. Fix that line and check the rest of Limitations and Configuration against the code | — |
+| PL-T51 | 2026-11-27 | feature | closed | MS-69 closes: the overview states the real limitations and the owner signs off | children done |
+| PL-T52 | 2026-11-27 | docs | closed | docs/overview.md Limitations still says the viewer always opens the default database and ignores a custom DatabasePath; e8cfff5 (PL-T31) made the viewer honour it. Fix that line and check the rest of Limitations and Configuration against the code | 5205d15 |
 | PL-T53 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | a21825e |
 | PL-T54 | 2026-11-29 | chore | closed | README.md becomes the standard short pointer to the repo's MindAttic docs wiki page; its full content moves to docs/overview.md, the wiki front page (MAT-T355) | — |
 | PL-T55 | 2026-11-30 | feature | closed | Every process start and exit, even sub-second, and every foreground change, recorded locally | built |
