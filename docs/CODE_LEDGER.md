@@ -5,7 +5,7 @@ Every tracked source file and the ticket in this repo's tree that accounts for i
 `tickets ledger ProcessLogger`. Rows marked `assigned`
 are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
 
-**Accounted: 49 of 49 files (100%).** Unseated: 0. Unaccounted: 0.
+**Accounted: 48 of 48 files (100%).** Unseated: 0. Unaccounted: 0.
 
 ## Assigned
 
