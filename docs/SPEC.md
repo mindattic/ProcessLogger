@@ -60,6 +60,17 @@ operational log, has its reconciler's edge cases tested, and lives only on R:.
 - **S3.1.1 Shared run menu** — PL-T43 — built
   Evidence: abeaf18.
 
+### Found by the comb (MAT-T484)
+- Built under F2.1: **Export what you see to CSV** — PL-T68 (0e0a345); **Viewer refresh, theme and columns** — PL-T69
+  (7a29fc0, 440cd5f). PL-T31 and PL-T43, whose parents were rollout tickets in other repos, are seated under F2.1 and
+  F3.1.
+- Built under E4: **Operational log in MindAttic.Log** — PL-T67 (0e0a345, 16d7d18), the baseline E4 quiets.
+- **Built membranes**: PL-T65, the logger's host wiring settings, database, log and watchers (joins E1, E2's settings
+  and E4); PL-T66, the record schema the logger writes and the viewer reads (joins E1 and E2).
+- **Debt**: PL-T70 (the quickload hook is a drifted copy of the agent standard's), PL-T71 (viewer controls from
+  MindAttic.Components web; its settings modal is not saved and does not open the Vault), PL-T72 (the query services'
+  server sort is never used). The viewer's %TEMP% log is PL-T9, already planned.
+
 ### E4. Lean operational log — PL-T45 — MS-69
 #### F4.1 Quiet log levels — PL-T47 — MS-69
 - **Stop the 1.7 GB a day** — PL-T28 — MS-69
@@ -79,7 +90,10 @@ operational log, has its reconciler's edge cases tested, and lives only on R:.
 - **Remove the C: deploy** — PL-T44 — MS-69
   Acceptance: `C:\Apps\ProcessLogger` does not exist.
 #### F5.3 Polish and release 1.0 — PL-T51 — MS-69
-- **Limitations match the code** — PL-T52 — MS-69
+- **Limitations match the code** — PL-T52 — MS-69 (requires PL-T7, PL-T9, PL-T28, PL-T44)
+
+**Membranes**: PL-T73 (E4: logger and viewer write one lean log), PL-T74 (E5: the R:-only install behaves as the docs
+say).
 
 ## 5. Non-functional requirements
 - Windows only; the logger runs elevated; capture never crashes on a protected or vanished process (PL-LAW-3).
@@ -100,3 +114,4 @@ Platform concerns it uses (`docs/ECOSYSTEM.md`): settings — **MindAttic.Vault*
 |---|---|---|
 | 2026-11-30 | Specification written from BIBLE, RELEASE, the code and the ticket history; MS-69 confirmed as the finished product | MAT-T394 |
 | 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 1 bucket reworded to an outcome (PL-T46 was "Trust and tidy"), 2 requires added, 1 cross-repo task re-seated (PL-T44 from MAT-T261 to PL-T50, related link kept) | MAT-T465 |
+| 2026-12-01 | Build-up plan phase: comb 4 of 49 to 49 of 49; built PL-T67 to T69, membranes PL-T65, T66; debt PL-T70 to T72; membranes PL-T73, T74; PL-T31, T43 seated | MAT-T484 |

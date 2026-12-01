@@ -85,3 +85,14 @@ _Nothing recorded yet._
 | PL-T62 | 2026-11-30 | feature | closed | The viewer filters by name (either spelling), time and source, and sorts the results | built: ProcessLogger.Frontend, ProcessEventQueryService; 133c6e6 |
 | PL-T63 | 2026-11-30 | feature | closed | The shared run menu publishes both apps to R: | built |
 | PL-T64 | 2026-11-30 | feature | closed | Redeploy, Run Debug, Run Release | built |
+| PL-T65 | 2026-12-01 | feature | closed | Built membrane (R17): the logger's host wires Vault settings, the database, MindAttic.Log and the process, memory and focus watchers into one elevated service | 7a29fc0, 0e0a345, 16d7d18, e8cfff5 |
+| PL-T66 | 2026-12-01 | feature | closed | Built membrane: the record schema (rows, indexes, WAL, migrations, the stored name form) is the contract the logger writes and the viewer reads | 7a29fc0, 133c6e6, dd2a447 |
+| PL-T67 | 2026-12-01 | feature | closed | As the owner, I want the logger's own lines written to MindAttic.Log's standalone database, with phase-1 rows moved out of processlogger.db, so that the record holds only processes | 0e0a345, 16d7d18 |
+| PL-T68 | 2026-12-01 | feature | closed | As the owner, I want the viewer's current, filtered table exported to CSV through MindAttic.Export, so that I can take a slice elsewhere | 0e0a345 |
+| PL-T69 | 2026-12-01 | feature | closed | As the owner, I want the viewer to auto-refresh, switch light and dark, keep resizable column widths and show a focus tab, so that the record stays readable while I work | 7a29fc0, 440cd5f |
+| PL-T70 | 2026-12-01 | chore | open | Abstract and rebuild the repo's quickload hook: point the hook setting at mindattic-agent-standard's shared copy and delete the drifted local copy | — |
+| PL-T71 | 2026-12-01 | chore | open | Abstract and rebuild the viewer's chrome: the hand-rolled light and dark tokens, settings modal, icon buttons, range slider and theme select come from MindAttic.Components web | — |
+| PL-T72 | 2026-12-01 | chore | open | Remove the query services' unused server-side SortBy (or wire it through), since the viewer sorts only the newest rows it fetched | — |
+| PL-T73 | 2026-12-01 | feature | open | Membrane of E4: quiet levels (PL-T47) and the viewer's move to MindAttic.Log (PL-T48) meet in the one log database both products write | — |
+| PL-T74 | 2026-12-01 | feature | open | Membrane of E5: the edge-case proof (PL-T49), the R:-only install (PL-T50) and the true docs (PL-T51) meet in one install from R: whose behaviour the docs describe | — |
+| PL-T75 | 2026-12-01 | feature | wont-do | Quiet log levels works as one: wire its stories together and prove the feature's acceptance end to end | — |
