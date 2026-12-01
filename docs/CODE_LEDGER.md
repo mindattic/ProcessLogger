@@ -60,7 +60,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `ProcessLogger.Tests/ProcessWatcherServiceEdgeCaseTests.cs` | PL-T7 | assigned | The reconciler's edges: source filter, unknown stops, fill, duration, memory, shutdown, one row per PID |
 | `ProcessLogger.Tests/ProcessWatcherServiceTests.cs` | PL-T57 | assigned | Proves the merged row and ETW path preference (pre-tree PL-T19) |
 | `ProcessLogger.Tests/TestDbContextFactory.cs` | PL-T66 | assigned | Tests build the real schema with Migrate() (pre-tree PL-T22) |
-| `run.ps1` | PL-T43 | assigned | Shared run menu wrapper (credited to MAT-T302, MAT-T68 outside the tree); its -Force shim goes with PL-T44 |
+| `run.ps1` | PL-T43 | assigned | Shared run menu wrapper (credited to MAT-T302, MAT-T68 outside the tree); -Force shim removed with PL-T44 |
 
 ## Every file
 

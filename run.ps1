@@ -19,9 +19,6 @@
       - Exe is the viewer, so Run Debug / Run Release open it. Start the logger from the same folder
         (ProcessLogger.Cli.exe; Windows shows a UAC prompt).
 
-    Callers from before the shared menu: the old C:\Apps\ProcessLogger\run.bat passes -Force; -Force means -Redeploy
-    and -Launch means -RunRelease, so it still deploys and opens the viewer.
-
 .EXAMPLE
     .\run.ps1                    the menu
     .\run.ps1 -Redeploy -RunRelease
@@ -32,8 +29,6 @@ param(
     [switch]$RunDebug,
     [switch]$RunRelease,
     [switch]$DryRun,
-    [switch]$Force,
-    [switch]$Launch,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$AppArgs = @()
 )
 $ErrorActionPreference = 'Stop'
@@ -61,5 +56,5 @@ function Find-DeployLib {
 }
 
 . (Find-DeployLib)
-Invoke-AppRun -Repo $PSScriptRoot -Redeploy:($Redeploy -or $Force) -RunDebug:$RunDebug -RunRelease:($RunRelease -or $Launch) `
+Invoke-AppRun -Repo $PSScriptRoot -Redeploy:$Redeploy -RunDebug:$RunDebug -RunRelease:$RunRelease `
     -DryRun:$DryRun -AppArgs $AppArgs -Override $Override

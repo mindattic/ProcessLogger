@@ -50,7 +50,7 @@ cd ProcessLogger
 powershell -ExecutionPolicy Bypass -File .\run.ps1 -Redeploy -RunRelease
 ```
 
-`run.bat` (or `run.ps1`) opens the MindAttic standard run menu (the shared `deploy-lib.ps1`): `1) Redeploy` publishes both apps to `R:\MindAttic\Apps\ProcessLogger\Debug` (framework-dependent) and `R:\MindAttic\Apps\ProcessLogger\Release` (self-contained single-file exes), `2) Run Debug` and `3) Run Release` open the viewer (`ProcessLogger.Frontend.exe`) from that folder, and `13` is Deploy & Run. Switches skip the menu: `-Redeploy`, `-RunDebug`, `-RunRelease`, `-DryRun`; the older `-Force` and `-Launch` still work and mean `-Redeploy` and `-RunRelease`. Point a desktop shortcut at the repo's `run.bat`.
+`run.bat` (or `run.ps1`) opens the MindAttic standard run menu (the shared `deploy-lib.ps1`): `1) Redeploy` publishes both apps to `R:\MindAttic\Apps\ProcessLogger\Debug` (framework-dependent) and `R:\MindAttic\Apps\ProcessLogger\Release` (self-contained single-file exes), `2) Run Debug` and `3) Run Release` open the viewer (`ProcessLogger.Frontend.exe`) from that folder, and `13` is Deploy & Run. Switches skip the menu: `-Redeploy`, `-RunDebug`, `-RunRelease`, `-DryRun`. Point a desktop shortcut at the repo's `run.bat`.
 
 Start the logger from the same folder: `ProcessLogger.Cli.exe`. Windows shows a UAC prompt for it, because it is marked `requireAdministrator` in its manifest. When it is running, the logger console shows:
 
