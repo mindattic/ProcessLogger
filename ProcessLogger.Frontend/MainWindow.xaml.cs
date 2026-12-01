@@ -7,6 +7,9 @@ using System.Windows.Input;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
 using MindAttic.Export.Artifacts;
+using MindAttic.Vault.Launch;
+using MindAttic.Vault.Settings;
+using ProcessLogger.Core.Options;
 using ProcessLogger.Core.Query;
 
 namespace ProcessLogger.Frontend;
@@ -26,13 +29,58 @@ public partial class MainWindow : Window
     private readonly ProcessEventQueryService _processQueryService;
     private readonly FocusEventQueryService _focusQueryService;
 
+    /// <summary>The refresh interval and theme the page last received, so activation only posts a real change.</summary>
+    private ViewerSettings? _sentSettings;
+    private bool _pageReady;
+
     public MainWindow(ProcessEventQueryService processQueryService, FocusEventQueryService focusQueryService)
     {
         InitializeComponent();
         _processQueryService = processQueryService;
         _focusQueryService = focusQueryService;
 
+        // Vault.Desktop saves the settings file while this window is in the background; switching back applies them.
+        Activated += async (_, _) => await PushSettingsAsync(force: false);
+
         _ = InitializeBrowserAsync();
+    }
+
+    /// <summary>The viewer's share of the Vault settings, as the page applies them (PL-T76).</summary>
+    private sealed record ViewerSettings(int RefreshSeconds, string Theme);
+
+    private static ViewerSettings ReadViewerSettings()
+    {
+        var options = ProcessLoggerOptions.Load();
+        return new ViewerSettings(options.EffectiveRefreshIntervalSeconds, options.EffectiveTheme);
+    }
+
+    /// <summary>Reads the Vault settings and hands the page its refresh interval and theme when they changed
+    /// (or always, with <paramref name="force"/>, when the page has just loaded).</summary>
+    private async Task PushSettingsAsync(bool force)
+    {
+        if (!_pageReady) return;
+        ViewerSettings settings;
+        try
+        {
+            settings = ReadViewerSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            LogDebug($"Could not read the Vault settings: {ex.Message}");
+            return;
+        }
+        if (!force && settings == _sentSettings) return;
+        _sentSettings = settings;
+        await PostAsync("applySettings", settings);
+    }
+
+    /// <summary>The cog: ProcessLogger's tab in MindAttic.Vault.Desktop, where the settings are edited and saved.</summary>
+    private async Task HandleOpenSettingsAsync()
+    {
+        var message = VaultSettings.Open(ProcessLoggerOptions.AppId)
+            ? "Opened ProcessLogger's settings in MindAttic Vault. Saved changes apply when you switch back here."
+            : $"MindAttic Vault isn't installed; edit {JsonSettingsStore<ProcessLoggerOptions>.ForSettingsApp().FilePath} instead.";
+        await PostAsync("onSettingsStatus", new { message });
     }
 
     private async Task InitializeBrowserAsync()
@@ -90,6 +138,13 @@ public partial class MainWindow : Window
                     break;
                 case "exportCsv":
                     await HandleExportCsvAsync(msg);
+                    break;
+                case "ready":
+                    _pageReady = true;
+                    await PushSettingsAsync(force: true);
+                    break;
+                case "openSettings":
+                    await HandleOpenSettingsAsync();
                     break;
                 case "jsError":
                     LogDebug($"JS error: {msg["message"]?.GetValue<string>()} ({msg["source"]?.GetValue<string>()})");

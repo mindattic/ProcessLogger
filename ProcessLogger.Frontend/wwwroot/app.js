@@ -548,36 +548,34 @@
     });
   }
 
+  // ---- settings: the refresh interval and theme live in MindAttic.Vault (PL-T76). The host sends them on
+  // 'ready' and again whenever they change in Vault.Desktop; the cog opens ProcessLogger's tab there.
+
+  var DEFAULT_REFRESH_SECONDS = 3;
   var refreshTimer = null;
   function restartRefreshTimer(seconds) {
     if (refreshTimer) clearInterval(refreshTimer);
     refreshTimer = setInterval(function () { queryEntity('process'); queryEntity('focus'); }, seconds * 1000);
   }
 
+  function applyTheme(mode) {
+    if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+  window.processLogger.applySettings = function (settings) {
+    var seconds = parseInt(settings.refreshSeconds, 10);
+    restartRefreshTimer(seconds > 0 ? seconds : DEFAULT_REFRESH_SECONDS);
+    applyTheme(settings.theme);
+    $('settings-btn').title = 'Settings in MindAttic Vault (auto-refresh every ' + (seconds > 0 ? seconds : DEFAULT_REFRESH_SECONDS) + 's, ' + (settings.theme || 'system') + ' theme)';
+  };
+
+  window.processLogger.onSettingsStatus = function (payload) {
+    $('settings-status').textContent = payload.message || '';
+  };
+
   function wireSettings() {
-    var slider = $('refresh-interval');
-    var label = $('refresh-interval-label');
-    slider.addEventListener('input', function () {
-      label.textContent = slider.value + 's';
-      restartRefreshTimer(parseInt(slider.value, 10));
-    });
-
-    $('theme-select').addEventListener('change', function (e) {
-      var mode = e.target.value;
-      if (mode === 'system') document.documentElement.removeAttribute('data-theme');
-      else document.documentElement.dataset.theme = mode;
-    });
-
-    var modal = $('settings-modal');
-    function openModal() { modal.hidden = false; }
-    function closeModal() { modal.hidden = true; }
-
-    $('settings-btn').addEventListener('click', openModal);
-    $('settings-close').addEventListener('click', closeModal);
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !modal.hidden) closeModal();
-    });
+    $('settings-btn').addEventListener('click', function () { post('openSettings'); });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -585,8 +583,9 @@
     wireTable('process');
     wireTable('focus');
     wireSettings();
-    restartRefreshTimer(parseInt($('refresh-interval').value, 10));
+    restartRefreshTimer(DEFAULT_REFRESH_SECONDS);
     queryEntity('process');
     queryEntity('focus');
+    post('ready');
   });
 })();

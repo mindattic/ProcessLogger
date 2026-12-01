@@ -7,7 +7,8 @@ namespace ProcessLogger.Core.Options;
 
 /// <summary>
 /// ProcessLogger's settings, per machine in <c>%LOCALAPPDATA%\MindAttic\ProcessLogger\settings.json</c>
-/// and edited in MindAttic.Vault.Desktop. Read once at start; changes apply on the next start.
+/// and edited in MindAttic.Vault.Desktop. The logger reads them once at start; the viewer reads them at start and
+/// again whenever its window is activated, so a change saved in Vault.Desktop shows when you switch back.
 /// </summary>
 [SettingsApp(AppId, "ProcessLogger", Local = true, Icon = "activity",
     Description = "Records which processes start, stop and take focus on this PC.")]
@@ -41,6 +42,34 @@ public sealed class ProcessLoggerOptions
         Help = "How long to wait for the second source to report the same process before saving it from one source.")]
     [SettingRange(0, 10000)]
     public int ReconcileWindowMs { get; set; } = 250;
+
+    public const int MinRefreshIntervalSeconds = 1;
+    public const int MaxRefreshIntervalSeconds = 1200;
+
+    /// <summary>How often the viewer re-queries both tabs (PL-T76).</summary>
+    [Setting("Auto-refresh (seconds)", Group = "Viewer", Order = 1,
+        Help = "How often the viewer re-reads the database: 1 second to 20 minutes.")]
+    [SettingRange(MinRefreshIntervalSeconds, MaxRefreshIntervalSeconds)]
+    public int RefreshIntervalSeconds { get; set; } = 3;
+
+    /// <summary>The viewer's colour theme (PL-T76).</summary>
+    [Setting("Theme", Group = "Viewer", Order = 2,
+        Help = "System follows Windows' light or dark mode; Light and Dark fix it.")]
+    [SettingChoices("System", "Light", "Dark")]
+    public string Theme { get; set; } = "System";
+
+    /// <summary><see cref="RefreshIntervalSeconds"/> held to its range, so a hand-edited file can't stop or flood the refresh.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int EffectiveRefreshIntervalSeconds => Math.Clamp(RefreshIntervalSeconds, MinRefreshIntervalSeconds, MaxRefreshIntervalSeconds);
+
+    /// <summary><see cref="Theme"/> as the viewer's page applies it: <c>system</c>, <c>light</c> or <c>dark</c>; anything else is <c>system</c>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string EffectiveTheme => Theme?.Trim().ToLowerInvariant() switch
+    {
+        "light" => "light",
+        "dark" => "dark",
+        _ => "system",
+    };
 
     public static string DefaultDatabasePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

@@ -38,7 +38,7 @@ Viewer (`ProcessLogger.Frontend`):
 - **Include and exclude** text filters with Partial text, Exact string or Regex matching, and the last 50 to 1000 rows on Processes (50 to 500 on Focus).
 - **Per-column value filters,** sortable columns (newest first by default, with Reset sort) and resizable column widths that are remembered across restarts.
 - **Export CSV** on either tab writes exactly the filtered, sorted rows on screen to a file you choose.
-- **Auto-refresh** every 1 second to 20 minutes, and a System, Light or Dark theme.
+- **Auto-refresh** every 1 second to 20 minutes, and a System, Light or Dark theme. Both are settings in MindAttic Vault: the cog opens ProcessLogger's tab in MindAttic.Vault.Desktop, and a saved change applies when you switch back to the viewer and on every later start.
 
 ## Quick start
 

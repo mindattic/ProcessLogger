@@ -8,31 +8,8 @@
 </head>
 <body>
 <div class="topbar">
-  <button type="button" id="settings-btn" class="icon-btn" title="Settings" aria-haspopup="dialog">&#9881;</button>
-</div>
-
-<div id="settings-modal" class="modal-overlay" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="modal-header">
-      <h2 id="settings-title">Settings</h2>
-      <button type="button" id="settings-close" class="icon-btn" title="Close">&times;</button>
-    </div>
-    <div class="modal-body">
-      <label class="modal-row">
-        <span class="modal-row-label">Auto-refresh every:</span>
-        <input type="range" id="refresh-interval" min="1" max="1200" value="3">
-        <span id="refresh-interval-label" class="value-label">3s</span>
-      </label>
-      <label class="modal-row">
-        <span class="modal-row-label">Theme:</span>
-        <select id="theme-select">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
-    </div>
-  </div>
+  <span class="status-msg" id="settings-status"></span>
+  <button type="button" id="settings-btn" class="icon-btn" title="Settings in MindAttic Vault">&#9881;</button>
 </div>
 
 <div class="tabs" role="tablist">

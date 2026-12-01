@@ -54,6 +54,9 @@ operational log, has its reconciler's edge cases tested, and lives only on R:.
   Acceptance: Given a name with or without `.exe`, when filtered, then both spellings match. Evidence: 133c6e6.
 - **S2.1.2 Settings in the Vault, custom database** — PL-T31 — built
   Evidence: e8cfff5.
+- **S2.1.3 Viewer settings in the Vault** — PL-T76 — built
+  Acceptance: Given the cog, when clicked, then MindAttic.Vault.Desktop opens at ProcessLogger's tab; a refresh
+  interval and theme saved there are kept after the viewer restarts.
 
 ### E3. Installed on R: — PL-T63 — built
 #### F3.1 Run menu — PL-T64 — built
@@ -68,7 +71,7 @@ operational log, has its reconciler's edge cases tested, and lives only on R:.
 - **Built membranes**: PL-T65, the logger's host wiring settings, database, log and watchers (joins E1, E2's settings
   and E4); PL-T66, the record schema the logger writes and the viewer reads (joins E1 and E2).
 - **Debt**: PL-T70 (the quickload hook is a drifted copy of the agent standard's), PL-T71 (viewer controls from
-  MindAttic.Components web; its settings modal is not saved and does not open the Vault), PL-T72 (the query services'
+  MindAttic.Components web; the settings modal it named is gone since PL-T76 moved the cog to the Vault), PL-T72 (the query services'
   server sort is never used). The viewer's %TEMP% log is PL-T9, already planned.
 
 ### E4. Lean operational log — PL-T45 — MS-69

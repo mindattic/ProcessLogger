@@ -100,6 +100,29 @@ public class LampSettingsTests
     }
 
     [Test]
+    public void Setting_RefreshIntervalSeconds_RoundTripsAndIsHeldToItsRange()
+    {
+        Assert.That(ProcessLoggerOptions.Load().RefreshIntervalSeconds, Is.EqualTo(3), "default");
+        JsonSettingsStore<ProcessLoggerOptions>.ForSettingsApp().Update(o => o.RefreshIntervalSeconds = 45);
+        Assert.That(ProcessLoggerOptions.Load().EffectiveRefreshIntervalSeconds, Is.EqualTo(45), "persisted in Vault");
+        Assert.That(new ProcessLoggerOptions { RefreshIntervalSeconds = 0 }.EffectiveRefreshIntervalSeconds, Is.EqualTo(1));
+        Assert.That(new ProcessLoggerOptions { RefreshIntervalSeconds = 99999 }.EffectiveRefreshIntervalSeconds, Is.EqualTo(1200));
+        var field = SettingsManifestBuilder.Build<ProcessLoggerOptions>().Find("MindAttic:Settings:ProcessLogger:refreshIntervalSeconds")!;
+        Assert.That((field.Min, field.Max), Is.EqualTo(((double?)1, (double?)1200)));
+    }
+
+    [Test]
+    public void Setting_Theme_RoundTripsAndIsOneOfTheChoices()
+    {
+        Assert.That(ProcessLoggerOptions.Load().EffectiveTheme, Is.EqualTo("system"), "default");
+        JsonSettingsStore<ProcessLoggerOptions>.ForSettingsApp().Update(o => o.Theme = "Dark");
+        Assert.That(ProcessLoggerOptions.Load().EffectiveTheme, Is.EqualTo("dark"), "persisted in Vault");
+        Assert.That(new ProcessLoggerOptions { Theme = "Neon" }.EffectiveTheme, Is.EqualTo("system"), "unknown falls back");
+        var field = SettingsManifestBuilder.Build<ProcessLoggerOptions>().Find("MindAttic:Settings:ProcessLogger:theme")!;
+        Assert.That(field.Choices!.Select(c => c.Label), Is.EqualTo(new[] { "System", "Light", "Dark" }));
+    }
+
+    [Test]
     public void EverySettingHasItsOwnTest()
     {
         var tested = GetType().GetMethods().Select(m => m.Name).Where(n => n.StartsWith("Setting_")).ToList();
@@ -124,6 +147,7 @@ public class LampSettingsTests
         Assert.That(m.Fields.All(f => !string.IsNullOrWhiteSpace(f.Help)), Is.True);
         Assert.That(m.Find("MindAttic:Settings:ProcessLogger:enabledSources")!.Choices!.Select(c => c.Label), Is.EqualTo(new[] { "None", "Etw", "Wmi", "Both" }));
         Assert.That(File.ReadAllText(Path.Combine(Folder, "settings.json")), Does.Not.Contain("effectiveDatabasePath"));
+        Assert.That(File.ReadAllText(Path.Combine(Folder, "settings.json")), Does.Not.Contain("effectiveTheme"));
     }
 
     [Test]
