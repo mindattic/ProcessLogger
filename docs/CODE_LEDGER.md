@@ -11,7 +11,6 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 
 | Path | Ticket | How | Note |
 |---|---|---|---|
-| `.claude/hooks/quickload-on-do.ps1` | PL-T70 | assigned | Drifted copy of the agent standard's shared hook (debt, R14) |
 | `Directory.Build.props` | PL-T65 | assigned | Build settings for every project, with the host membrane |
 | `ProcessLogger.Cli/ProcessLoggerHostedService.cs` | PL-T65 | assigned | Migrates, turns on WAL, starts and stops the watchers |
 | `ProcessLogger.Cli/Program.cs` | PL-T65 | assigned | Logger composition root (built membrane); history named PL-T31 only |
@@ -65,7 +64,6 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 
 | Path | Status | Ticket | From | Other tickets in its history |
 |---|---|---|---|---|
-| `.claude/hooks/quickload-on-do.ps1` | accounted | PL-T70 | assigned |  |
 | `Directory.Build.props` | accounted | PL-T65 | assigned |  |
 | `ProcessLogger.Cli/ProcessLoggerHostedService.cs` | accounted | PL-T65 | assigned |  |
 | `ProcessLogger.Cli/Program.cs` | accounted | PL-T65 | assigned |  |
