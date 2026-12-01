@@ -45,10 +45,10 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `ProcessLogger.Core/Query/ProcessEventQueryService.cs` | PL-T62 | assigned | Process queries; the viewer passes its sort through since PL-T72 |
 | `ProcessLogger.Core/Query/TextFilter.cs` | PL-T62 | assigned | Include and exclude filter (pre-tree PL-T38) |
 | `ProcessLogger.Frontend/App.xaml` | PL-T61 | assigned | Application markup |
-| `ProcessLogger.Frontend/App.xaml.cs` | PL-T61 | assigned | Viewer root, all of E2 today (joins E4 once PL-T9 adds MindAttic.Log); history named PL-T31 |
+| `ProcessLogger.Frontend/App.xaml.cs` | PL-T61 | assigned | Viewer root for E2, and E4 since PL-T9 wired MindAttic.Log; history named PL-T31 |
 | `ProcessLogger.Frontend/AssemblyInfo.cs` | PL-T61 | assigned | WPF template ThemeInfo attribute |
 | `ProcessLogger.Frontend/MainWindow.xaml` | PL-T61 | assigned | WebView2 host |
-| `ProcessLogger.Frontend/MainWindow.xaml.cs` | PL-T61 | assigned | Bridge for queries, columns and CSV export; its %TEMP% log goes with PL-T9 |
+| `ProcessLogger.Frontend/MainWindow.xaml.cs` | PL-T61 | assigned | Bridge for queries, columns, CSV export and Vault settings; logs to MindAttic.Log (PL-T9, PL-T76) |
 | `ProcessLogger.Frontend/wwwroot/app.js` | PL-T61 | assigned | Filters (T62), CSV (T68), refresh, theme and columns (T69): one feature (pre-tree PL-T37) |
 | `ProcessLogger.Frontend/wwwroot/index.html` | PL-T61 | assigned | Viewer markup |
 | `ProcessLogger.Frontend/wwwroot/styles.css` | PL-T71 | assigned | Hand-rolled tokens and controls Components web owns (debt) |

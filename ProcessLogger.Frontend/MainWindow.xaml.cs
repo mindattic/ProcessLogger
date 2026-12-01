@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Input;
+using Microsoft.Extensions.Logging;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
 using MindAttic.Export.Artifacts;
@@ -32,12 +33,17 @@ public partial class MainWindow : Window
     /// <summary>The refresh interval and theme the page last received, so activation only posts a real change.</summary>
     private ViewerSettings? _sentSettings;
     private bool _pageReady;
+    private readonly ILogger<MainWindow> _logger;
 
-    public MainWindow(ProcessEventQueryService processQueryService, FocusEventQueryService focusQueryService)
+    /// <summary>The last failure logged per action; see <see cref="PostErrorAsync"/>.</summary>
+    private readonly Dictionary<string, string> _lastLoggedError = new();
+
+    public MainWindow(ProcessEventQueryService processQueryService, FocusEventQueryService focusQueryService, ILogger<MainWindow> logger)
     {
         InitializeComponent();
         _processQueryService = processQueryService;
         _focusQueryService = focusQueryService;
+        _logger = logger;
 
         // Vault.Desktop saves the settings file while this window is in the background; switching back applies them.
         Activated += async (_, _) => await PushSettingsAsync(force: false);
@@ -66,7 +72,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            LogDebug($"Could not read the Vault settings: {ex.Message}");
+            _logger.LogWarning(ex, "Could not read the Vault settings.");
             return;
         }
         if (!force && settings == _sentSettings) return;
@@ -147,13 +153,15 @@ public partial class MainWindow : Window
                     await HandleOpenSettingsAsync();
                     break;
                 case "jsError":
-                    LogDebug($"JS error: {msg["message"]?.GetValue<string>()} ({msg["source"]?.GetValue<string>()})");
+                    _logger.LogError("Viewer script error: {Message} ({Source})",
+                        msg["message"]?.GetValue<string>(), msg["source"]?.GetValue<string>());
                     break;
             }
         }
         catch (Exception ex)
         {
-            await PostErrorAsync(action ?? "unknown", ex.Message);
+            _logger.LogError(ex, "Viewer action {Action} threw.", action ?? "unknown");
+            await PostErrorAsync(action ?? "unknown", ex.Message, alreadyLogged: true);
         }
     }
 
@@ -169,6 +177,7 @@ public partial class MainWindow : Window
                 Descending: descending);
 
             var rows = await _processQueryService.QueryAsync(query);
+            _lastLoggedError.Remove("queryProcesses");
             await PostAsync("onProcessRows", rows);
         }
         catch (ArgumentException ex)
@@ -189,6 +198,7 @@ public partial class MainWindow : Window
                 Descending: descending);
 
             var rows = await _focusQueryService.QueryAsync(query);
+            _lastLoggedError.Remove("queryFocus");
             await PostAsync("onFocusRows", rows);
         }
         catch (ArgumentException ex)
@@ -279,6 +289,7 @@ public partial class MainWindow : Window
         {
             await ArtifactWriter.WriteTextAsync(
                 Path.GetDirectoryName(dialog.FileName)!, Path.GetFileName(dialog.FileName), csv, ChosenFile);
+            _lastLoggedError.Remove("exportCsv");
             await PostAsync("onExportSaved", new { entity, fileName = Path.GetFileName(dialog.FileName) });
         }
         catch (IOException ex)
@@ -293,8 +304,15 @@ public partial class MainWindow : Window
         await TryExecuteScriptAsync($"window.processLogger.{jsFunction}({json})");
     }
 
-    private async Task PostErrorAsync(string action, string message, string? entity = null)
+    /// <summary>Shows an error on the page and records it in MindAttic.Log (PL-T9): an invalid filter, a failed
+    /// export or a failed query.</summary>
+    /// <remarks>Auto-refresh repeats a failing query every few seconds; the same failure is logged once until that
+    /// action next succeeds, so a filter left invalid cannot grow the log (PL-T73).</remarks>
+    private async Task PostErrorAsync(string action, string message, string? entity = null, bool alreadyLogged = false)
     {
+        var repeat = _lastLoggedError.TryGetValue(action, out var last) && last == message;
+        _lastLoggedError[action] = message;
+        if (!alreadyLogged && !repeat) _logger.LogWarning("Viewer {Action} failed: {Message}", action, message);
         var json = JsonSerializer.Serialize(new { action, message, entity }, JsonOptions);
         await TryExecuteScriptAsync($"window.processLogger.onError({json})");
     }
@@ -311,20 +329,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            LogDebug($"WebView2 script call failed: {ex.Message}");
+            _logger.LogWarning(ex, "WebView2 script call failed.");
         }
     }
 
-    private static readonly string DebugLogPath = Path.Combine(Path.GetTempPath(), "processlogger-debug.log");
-
-    private static void LogDebug(string line)
-    {
-        try
-        {
-            File.AppendAllText(DebugLogPath, $"[{DateTime.Now:HH:mm:ss}] {line}\n");
-        }
-        catch (IOException)
-        {
-        }
-    }
 }

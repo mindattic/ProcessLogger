@@ -104,7 +104,7 @@ Notes on the data:
 - A sample count of 0 means the process lived shorter than one sampler tick.
 - Path and command line are only reliably supplied by the ETW source.
 - A stop for a process that was already running when the logger started is ignored; there is no row to close.
-- The logger's own operational logging (every `ILogger<T>` call site in Core and the Cli) goes through MindAttic.Log into its own SQLite database next to Vault's shared roaming root, not into `processlogger.db`; there is nothing to configure, and rows from the older, shared-file layout migrate across automatically the first time the new version runs.
+- Operational logging (every `ILogger<T>` call site in Core, the Cli and the viewer) goes through MindAttic.Log into one SQLite database, `%APPDATA%\MindAttic\Logging\ProcessLogger\MindAttic.Log.db`, not into `processlogger.db`; the viewer's rows carry a `ProcessLogger.Frontend` category. Both follow one level policy: lifecycle lines, warnings and errors; EF Core and framework categories log Warning and above, and the per-process start and exit lines are Debug, so they are not stored. There is nothing to configure, and rows from the older, shared-file layout migrate across automatically the first time the new version runs.
 
 ## Building and testing
 
@@ -130,7 +130,6 @@ The NUnit tests cover the reconciling watcher (with a fake capture source), the 
 - Only one NT Kernel Logger session can exist system-wide. If another tool owns it, the ETW source logs an error and stays off, and WMI carries on alone (WMI has about 1 to 2 seconds of startup latency and can drop rapid bursts).
 - The viewer always opens the default database path; a custom `DatabasePath` in the logger's settings is not picked up by the viewer.
 - Window titles are best effort: background and console processes have none, and a GUI window may not exist yet when it is sampled.
-- The viewer's own diagnostic trace for WebView2 and script errors still writes to a plain text file under `%TEMP%`, not through MindAttic.Log like the rest of the app.
 
 ## Documentation
 
