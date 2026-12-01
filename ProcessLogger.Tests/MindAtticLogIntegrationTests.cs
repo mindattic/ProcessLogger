@@ -4,8 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MindAttic.Log.Extensions;
 using MindAttic.Log.Migration;
+using MindAttic.Log.Models;
 using MindAttic.Log.Schema;
+using ProcessLogger.Core.Capture;
 using ProcessLogger.Core.Data;
+using ProcessLogger.Core.Logging;
+using ProcessLogger.Core.Memory;
+using ProcessLogger.Core.Options;
 
 namespace ProcessLogger.Tests;
 
@@ -74,6 +79,64 @@ public class MindAtticLogIntegrationTests
             File.Delete(path);
             if (File.Exists(standaloneDbPath)) File.Delete(standaloneDbPath);
             foreach (var suffix in new[] { "-wal", "-shm" })
+                if (File.Exists(standaloneDbPath + suffix)) File.Delete(standaloneDbPath + suffix);
+        }
+    }
+
+    /// <summary>PL-T28: under the operational log policy a captured start and stop, and EF Core's per-command
+    /// line, write no Information row; a warning still lands, so the sink itself is proven live.</summary>
+    [Test]
+    public async Task CapturedStartAndStop_WriteNoInformationRow_UnderTheOperationalLogPolicy()
+    {
+        var standaloneDbPath = Path.Combine(Path.GetTempPath(), $"processlogger-quiet-log-{Guid.NewGuid():N}.db");
+        try
+        {
+            var services = new ServiceCollection();
+            services.AddLogging(b => b.AddOperationalLogPolicy());
+            services.AddMindAtticLog(o =>
+            {
+                o.Application = "ProcessLogger";
+                o.DbPath = standaloneDbPath;
+            });
+
+            using (var provider = services.BuildServiceProvider())
+            using (var db = new TestDbContextFactory())
+            using (var etw = new FakeCaptureSource(CaptureSource.Etw))
+            using (var sampler = new MemorySamplerService(provider.GetRequiredService<ILogger<MemorySamplerService>>()))
+            using (var watcher = new ProcessWatcherService(
+                [etw], new ProcessLoggerOptions { ReconcileWindowMs = 20 }, db, sampler,
+                provider.GetRequiredService<ILogger<ProcessWatcherService>>()))
+            {
+                watcher.Start();
+                var opened = DateTime.UtcNow;
+                etw.RaiseStart(new ProcessLifecycleEvent(ProcessLifecycleKind.Started, 515151, null, "quiet.exe", null, null, opened, CaptureSource.Etw));
+                await Task.Delay(80);
+                etw.RaiseStop(new ProcessLifecycleEvent(ProcessLifecycleKind.Stopped, 515151, null, "quiet.exe", null, null, opened.AddMilliseconds(70), CaptureSource.Etw));
+                await Task.Delay(200);
+
+                var factory = provider.GetRequiredService<ILoggerFactory>();
+                factory.CreateLogger("Microsoft.EntityFrameworkCore.Database.Command").LogInformation("Executed DbCommand (1ms)");
+                factory.CreateLogger<MindAtticLogIntegrationTests>().LogWarning("Sentinel warning");
+
+                await using var ctx = await db.CreateDbContextAsync();
+                Assert.That(await ctx.ProcessEvents.CountAsync(), Is.EqualTo(1), "the process itself was recorded");
+            } // disposing the provider flushes the batched sink
+
+            SqliteConnection.ClearAllPools();
+            using var connection = new SqliteConnection(
+                new SqliteConnectionStringBuilder { DataSource = standaloneDbPath, Mode = SqliteOpenMode.ReadOnly }.ToString());
+            connection.Open();
+            using var info = connection.CreateCommand();
+            info.CommandText = $"SELECT COUNT(*) FROM {LogSchema.TableName} WHERE Level = {(int)LogSeverity.Information};";
+            Assert.That(Convert.ToInt64(info.ExecuteScalar()), Is.Zero, "no Information row from capture or EF Core");
+            using var warn = connection.CreateCommand();
+            warn.CommandText = $"SELECT COUNT(*) FROM {LogSchema.TableName} WHERE Message LIKE '%Sentinel warning%';";
+            Assert.That(Convert.ToInt64(warn.ExecuteScalar()), Is.EqualTo(1), "warnings still land");
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            foreach (var suffix in new[] { "", "-wal", "-shm" })
                 if (File.Exists(standaloneDbPath + suffix)) File.Delete(standaloneDbPath + suffix);
         }
     }

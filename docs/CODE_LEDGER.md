@@ -35,6 +35,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `ProcessLogger.Core/Focus/FocusWatcherService.cs` | PL-T59 | assigned | Foreground hook to focus rows (pre-tree PL-T21, T37) |
 | `ProcessLogger.Core/Focus/NativeFocusMethods.cs` | PL-T59 | assigned | WinEvent P/Invoke |
 | `ProcessLogger.Core/Interop/NativeProcessMethods.cs` | PL-T56 | assigned | Process P/Invoke for WMI capture (T57) and the memory sampler (T58), one feature |
+| `ProcessLogger.Core/Logging/OperationalLogPolicy.cs` | PL-T28 | assigned | One level policy for both writers of MindAttic.Log (EF and framework at Warning) |
 | `ProcessLogger.Core/Memory/MemorySample.cs` | PL-T58 | assigned | Peak memory result |
 | `ProcessLogger.Core/Memory/MemorySamplerService.cs` | PL-T58 | assigned | 50 ms memory sampler |
 | `ProcessLogger.Core/Options/ProcessLoggerOptions.cs` | PL-T31 | assigned | Vault settings app |

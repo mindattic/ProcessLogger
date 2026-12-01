@@ -11,10 +11,18 @@ using ProcessLogger.Cli;
 using ProcessLogger.Core.Capture;
 using ProcessLogger.Core.Data;
 using ProcessLogger.Core.Focus;
+using ProcessLogger.Core.Logging;
 using ProcessLogger.Core.Memory;
 using ProcessLogger.Core.Options;
 
-var builder = Host.CreateApplicationBuilder(args);
+// Content root is the exe's folder, not the current one: the elevated logger is often started from elsewhere
+// (System32 under UAC) and would otherwise never find appsettings.json beside it (PL-T28).
+var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory,
+});
+builder.Logging.AddOperationalLogPolicy();
 
 var options = ProcessLoggerOptions.Load(builder.Configuration.GetSection(ProcessLoggerOptions.SectionName));
 if (SettingsManifestCommand.TryRun<ProcessLoggerOptions>(args)) return;

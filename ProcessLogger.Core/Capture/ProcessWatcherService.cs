@@ -273,7 +273,9 @@ public sealed class ProcessWatcherService : IDisposable
 
             await db.SaveChangesAsync();
 
-            _logger.LogInformation("- {Name} (PID {ProcessId}) ran {DurationMs:F0}ms, peak WS {PeakWorkingSetBytes} bytes, {SampleCount} samples",
+            // Debug, not Information (PL-T28): the row just written already says this, and at Information these
+            // per-process lines filled the operational log at ~1.7 GB a day.
+            _logger.LogDebug("- {Name} (PID {ProcessId}) ran {DurationMs:F0}ms, peak WS {PeakWorkingSetBytes} bytes, {SampleCount} samples",
                 entry.Name, entry.ProcessId, row.DurationMs, row.PeakWorkingSetBytes, row.SampleCount);
         }
         catch (Exception ex)
@@ -357,7 +359,8 @@ public sealed class ProcessWatcherService : IDisposable
             _writeGate.Release();
         }
 
-        _logger.LogInformation("+ [{Source}] {Name} (PID {ProcessId}, parent {ParentName})",
+        // Debug (PL-T28): duplicates the ProcessEvents row; see HandleStopAsync.
+        _logger.LogDebug("+ [{Source}] {Name} (PID {ProcessId}, parent {ParentName})",
             entry.SourceSeen, entry.Name, entry.ProcessId, parentName ?? "?");
 
         return row.Id;
