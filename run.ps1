@@ -6,15 +6,16 @@
 .DESCRIPTION
     A thin wrapper over the shared deploy-lib.ps1 (Invoke-AppRun). run.bat beside it (written by deploy-lib.ps1's
     Write-RunBat) opens the same menu on a double-click.
-      1) Redeploy     builds both apps to R:\MindAttic\Apps\ProcessLogger\{Debug,Release}
-                      Debug   framework-dependent (fast rebuilds, the dev/test copy)
-                      Release self-contained single-file win-x64 (no .NET runtime needed)
-      2) Run Debug    R:\...\Debug\ProcessLogger.Frontend.exe (the viewer); extra arguments pass through
-      3) Run Release  R:\...\Release\ProcessLogger.Frontend.exe, started the way a double-click would start it
+      1) Redeploy     builds both apps in Release (self-contained single-file win-x64, no .NET runtime needed)
+                      and deploys them to <Release folder>\ProcessLogger (what /release does)
+      2) Run Debug    builds Debug and runs ProcessLogger.Frontend.exe (the viewer) from its bin folder; extra
+                      arguments pass through. Debug is never deployed.
+      3) Run Release  <Release folder>\ProcessLogger\ProcessLogger.Frontend.exe, started the way a double-click would
+                      start it
     Picks combine: 13 is Deploy & Run.
 
     ProcessLogger's own differences, in the override block below:
-      - Plan publishes both projects into each deploy folder: ProcessLogger.Cli.exe (the background logger,
+      - Plan publishes both projects into the deploy folder: ProcessLogger.Cli.exe (the background logger,
         requireAdministrator) and ProcessLogger.Frontend.exe (the WPF viewer).
       - Exe is the viewer, so Run Debug / Run Release open it. Start the logger from the same folder
         (ProcessLogger.Cli.exe; Windows shows a UAC prompt).

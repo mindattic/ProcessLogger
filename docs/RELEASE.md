@@ -14,14 +14,15 @@ exit (ETW + WMI, reconciled) and every foreground change to SQLite, and a WebVie
 
 ## 2. The milestone: ProcessLogger 1.0, lean and on R: {#milestone}
 - **Milestone:** MS-69, "Lean logger: quiet operational log, trusted reconciler, R:-only deploy"
-- **Published means:** internal tool on `R:\MindAttic\Apps\ProcessLogger\{Debug,Release}` via `run.ps1`.
+- **Published means:** internal tool deployed to `<Release folder>\ProcessLogger` (`R:\Apps\ProcessLogger` here) by
+  `run.ps1` (`/release`).
 - **The natural stopping point:** capture and viewing already work. What is left is that it can run for weeks
   (its operational log no longer grows ~1.7 GB a day), both apps log to MindAttic.Log, the reconciler's edge
   cases are tested, and the old C: deploy is gone. Then it is done.
 
 ## 3. Done when (acceptance checks)
 1. build — `ProcessLogger.slnx` builds clean on main.
-2. exists — `R:\MindAttic\Apps\ProcessLogger\Release\ProcessLogger.Cli.exe`, and `C:\Apps\ProcessLogger` does
+2. exists — `<Release folder>\ProcessLogger\ProcessLogger.Cli.exe`, and `C:\Apps\ProcessLogger` does
    not exist.
 3. signoff — the logger runs a day and its MindAttic.Log database holds only lifecycle, warning and error rows.
 
