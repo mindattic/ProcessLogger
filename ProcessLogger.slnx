@@ -3,4 +3,5 @@
   <Project Path="ProcessLogger.Cli/ProcessLogger.Cli.csproj" />
   <Project Path="ProcessLogger.Frontend/ProcessLogger.Frontend.csproj" />
   <Project Path="ProcessLogger.Tests/ProcessLogger.Tests.csproj" />
+  <Project Path="src/ProcessLogger.UiHost/ProcessLogger.UiHost.csproj" />
 </Solution>
