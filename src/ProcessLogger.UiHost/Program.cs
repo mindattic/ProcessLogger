@@ -28,6 +28,7 @@ builder.Services.AddSingleton<ProcessEventQueryService>();
 builder.Services.AddSingleton<FocusEventQueryService>();
 builder.Services.AddSingleton<ColumnValuesService>();
 builder.Services.AddSingleton<RepeatFailureGate>();
+builder.Services.AddHostedService<SettingsStatePublisher>();
 
 var app = builder.Build();
 app.MapElectronHost();

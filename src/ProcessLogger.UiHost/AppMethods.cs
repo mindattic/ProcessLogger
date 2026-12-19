@@ -1,8 +1,12 @@
 using System.Globalization;
 using MindAttic.Components.Electron.Host;
+using MindAttic.Export.Artifacts;
+using MindAttic.Vault.Launch;
+using MindAttic.Vault.Settings;
 using ProcessLogger.Contract;
 using ProcessLogger.Core.Data;
 using ProcessLogger.Core.Logging;
+using ProcessLogger.Core.Options;
 using ProcessLogger.Core.Query;
 
 namespace ProcessLogger.UiHost;
@@ -16,6 +20,9 @@ public sealed class AppMethods(
     ILogger<AppMethods> logger) : IProcessLoggerMethods
 {
     private const int DefaultTake = 100;
+
+    // The kit's saveFile dialog returns an exact path and already confirmed any overwrite.
+    private static readonly ArtifactOptions ChosenFile = new() { Existing = ExistingArtifact.Overwrite, SanitizeName = false };
 
     public async Task<ProcessloggerProcessesQueryResult> ProcessesQueryAsync(ProcessloggerProcessesQueryParams parameters, CancellationToken cancellationToken)
     {
@@ -49,13 +56,31 @@ public sealed class AppMethods(
         return new ProcessloggerColumnsValuesResult(await columnValuesService.GetValuesAsync(entity, parameters.Column, cancellationToken));
     }
 
-    public Task<ProcessloggerExportCsvResult> ExportCsvAsync(ProcessloggerExportCsvParams parameters, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task<ProcessloggerExportCsvResult> ExportCsvAsync(ProcessloggerExportCsvParams parameters, CancellationToken cancellationToken)
+    {
+        var fileName = Path.GetFileName(parameters.Path);
+        try
+        {
+            await ArtifactWriter.WriteTextAsync(Path.GetDirectoryName(parameters.Path)!, fileName, parameters.Csv, ChosenFile);
+            failureGate.Succeeded(ProcessLoggerMethodNames.ExportCsv);
+            return new ProcessloggerExportCsvResult(fileName);
+        }
+        catch (IOException ex)
+        {
+            throw Fail(ProcessLoggerMethodNames.ExportCsv, JsonRpcErrorCodes.Internal, ex.Message);
+        }
+    }
 
-    public Task<ProcessloggerSettingsOpenResult> SettingsOpenAsync(ProcessloggerSettingsOpenParams parameters, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    /// <summary>The cog: ProcessLogger's tab in MindAttic.Vault.Desktop, where the settings are edited and saved.</summary>
+    public Task<ProcessloggerSettingsOpenResult> SettingsOpenAsync(ProcessloggerSettingsOpenParams parameters, CancellationToken cancellationToken)
+    {
+        var message = VaultSettings.Open(ProcessLoggerOptions.AppId)
+            ? "Opened ProcessLogger's settings in MindAttic Vault. Saved changes apply when you switch back here."
+            : $"MindAttic Vault isn't installed; edit {JsonSettingsStore<ProcessLoggerOptions>.ForSettingsApp().FilePath} instead.";
+        return Task.FromResult(new ProcessloggerSettingsOpenResult(message));
+    }
 
-    /// <summary>An invalid filter (a bad regex) is the call's error, logged once until the method next succeeds.</summary>
+    /// <summary>An invalid filter (a bad regex) is the call's error.</summary>
     private async Task<T> RunAsync<T>(string method, Func<Task<T>> query)
     {
         try
@@ -66,9 +91,15 @@ public sealed class AppMethods(
         }
         catch (ArgumentException ex)
         {
-            if (failureGate.ShouldLog(method, ex.Message)) logger.LogWarning("Viewer {Action} failed: {Message}", method, ex.Message);
-            throw new HostMethodException(JsonRpcErrorCodes.InvalidParams, ex.Message);
+            throw Fail(method, JsonRpcErrorCodes.InvalidParams, ex.Message);
         }
+    }
+
+    /// <summary>The call's error, logged once until the method next succeeds (PL-T73).</summary>
+    private HostMethodException Fail(string method, int code, string message)
+    {
+        if (failureGate.ShouldLog(method, message)) logger.LogWarning("Viewer {Action} failed: {Message}", method, message);
+        return new HostMethodException(code, message);
     }
 
     /// <summary>Blank text is no filter; the mode defaults to partial text.</summary>
