@@ -1,17 +1,22 @@
 using ProcessLogger.Contract;
-using MindAttic.Components.Electron.Host;
 
 namespace ProcessLogger.UiHost;
 
-/// <summary>The contract's methods (contract.ts in the Electron app); <c>app.greet</c> counts into <c>app.status</c>.</summary>
-public sealed class AppMethods(IElectronState state) : IProcessLoggerMethods
+/// <summary>The contract's methods (contract.ts in the Electron app); the bodies come with the UiHost feature.</summary>
+public sealed class AppMethods : IProcessLoggerMethods
 {
-    public Task<AppGreetResult> AppGreetAsync(AppGreetParams parameters, CancellationToken cancellationToken)
-    {
-        state.Update<AppStatusState>(ProcessLoggerStatePaths.AppStatus, status =>
-            status is null
-                ? new AppStatusState(DateTimeOffset.UtcNow.ToString("O"), 1)
-                : status with { Greetings = status.Greetings + 1 });
-        return Task.FromResult(new AppGreetResult($"Hello, {parameters.Name}."));
-    }
+    public Task<ProcessloggerProcessesQueryResult> ProcessesQueryAsync(ProcessloggerProcessesQueryParams parameters, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<ProcessloggerFocusQueryResult> FocusQueryAsync(ProcessloggerFocusQueryParams parameters, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<ProcessloggerColumnsValuesResult> ColumnsValuesAsync(ProcessloggerColumnsValuesParams parameters, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<ProcessloggerExportCsvResult> ExportCsvAsync(ProcessloggerExportCsvParams parameters, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<ProcessloggerSettingsOpenResult> SettingsOpenAsync(ProcessloggerSettingsOpenParams parameters, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }

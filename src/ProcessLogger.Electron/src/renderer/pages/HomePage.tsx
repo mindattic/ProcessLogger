@@ -1,17 +1,15 @@
-import { Button, EmptyState } from "@mindattic/electron-react";
+import { EmptyState } from "@mindattic/electron-react";
 import { host } from "../host";
 
 export function HomePage() {
-  const status = host.useHostState("app.status");
-  const greet = host.useHostCall("app.greet");
+  const settings = host.useHostState("processlogger.settings");
   return (
     <EmptyState
-      title={greet.data?.text ?? "ProcessLogger"}
-      description={status ? `Greetings since ${status.startedAt}: ${status.greetings.toLocaleString()}` : "Connecting to the backend..."}
-      actions={
-        <Button disabled={greet.loading} onClick={() => void greet.call({ name: "ProcessLogger" })}>
-          Say hello
-        </Button>
+      title="ProcessLogger"
+      description={
+        settings
+          ? `Auto-refresh every ${settings.refreshSeconds}s, ${settings.theme} theme.`
+          : "Connecting to the backend..."
       }
     />
   );

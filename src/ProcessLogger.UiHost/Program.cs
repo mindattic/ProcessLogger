@@ -8,7 +8,4 @@ builder.AddContract<IProcessLoggerMethods, AppMethods>();
 
 var app = builder.Build();
 app.MapElectronHost();
-app.Services.GetRequiredService<IElectronState>().Set(
-    ProcessLoggerStatePaths.AppStatus,
-    new AppStatusState(DateTimeOffset.UtcNow.ToString("O"), 0));
 app.Run();

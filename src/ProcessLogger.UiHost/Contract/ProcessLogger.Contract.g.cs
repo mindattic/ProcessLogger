@@ -10,27 +10,153 @@ using System.Text.Json.Serialization;
 
 namespace ProcessLogger.Contract;
 
-public sealed record AppGreetParams(
-    [property: JsonPropertyName("name")] string Name);
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessloggerProcessesQueryParamsIncludeMode>))]
+public enum ProcessloggerProcessesQueryParamsIncludeMode
+{
+    [JsonStringEnumMemberName("PartialText")] PartialText,
+    [JsonStringEnumMemberName("ExactString")] ExactString,
+    [JsonStringEnumMemberName("Regex")] Regex,
+}
 
-public sealed record AppGreetResult(
-    [property: JsonPropertyName("text")] string Text);
+/// <summary>A column the database sorts by before it takes the rows.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessloggerProcessesQueryParamsSortBy>))]
+public enum ProcessloggerProcessesQueryParamsSortBy
+{
+    [JsonStringEnumMemberName("OpenedUtc")] OpenedUtc,
+    [JsonStringEnumMemberName("ClosedUtc")] ClosedUtc,
+    [JsonStringEnumMemberName("DurationMs")] DurationMs,
+    [JsonStringEnumMemberName("Name")] Name,
+    [JsonStringEnumMemberName("PeakWorkingSetBytes")] PeakWorkingSetBytes,
+}
 
-/// <param name="StartedAt">ISO 8601 UTC time.</param>
-public sealed record AppStatusState(
-    [property: JsonPropertyName("startedAt")] string StartedAt,
-    [property: JsonPropertyName("greetings")] long Greetings);
+public sealed record ProcessloggerProcessesQueryParams(
+    [property: JsonPropertyName("include"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Include = null,
+    [property: JsonPropertyName("exclude"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Exclude = null,
+    [property: JsonPropertyName("includeMode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProcessloggerProcessesQueryParamsIncludeMode? IncludeMode = null,
+    [property: JsonPropertyName("excludeMode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProcessloggerProcessesQueryParamsIncludeMode? ExcludeMode = null,
+    [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null,
+    [property: JsonPropertyName("sortBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProcessloggerProcessesQueryParamsSortBy? SortBy = null,
+    [property: JsonPropertyName("descending"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Descending = null);
+
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessloggerProcessesQueryResultRowsItemSource>))]
+public enum ProcessloggerProcessesQueryResultRowsItemSource
+{
+    [JsonStringEnumMemberName("None")] None,
+    [JsonStringEnumMemberName("Etw")] Etw,
+    [JsonStringEnumMemberName("Wmi")] Wmi,
+    [JsonStringEnumMemberName("Both")] Both,
+}
+
+/// <param name="OpenedUtc">ISO 8601 UTC time.</param>
+public sealed record ProcessloggerProcessesQueryResultRowsItem(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("processId")] long ProcessId,
+    [property: JsonPropertyName("parentProcessId")] long? ParentProcessId,
+    [property: JsonPropertyName("parentProcessName")] string? ParentProcessName,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("title")] string? Title,
+    [property: JsonPropertyName("path")] string? Path,
+    [property: JsonPropertyName("commandLine")] string? CommandLine,
+    [property: JsonPropertyName("source")] ProcessloggerProcessesQueryResultRowsItemSource Source,
+    [property: JsonPropertyName("openedUtc")] string OpenedUtc,
+    [property: JsonPropertyName("closedUtc")] string? ClosedUtc,
+    [property: JsonPropertyName("durationMs")] double? DurationMs,
+    [property: JsonPropertyName("peakWorkingSetBytes")] long? PeakWorkingSetBytes,
+    [property: JsonPropertyName("peakPrivateBytes")] long? PeakPrivateBytes,
+    [property: JsonPropertyName("finalWorkingSetBytes")] long? FinalWorkingSetBytes,
+    [property: JsonPropertyName("sampleCount")] long SampleCount);
+
+public sealed record ProcessloggerProcessesQueryResult(
+    [property: JsonPropertyName("rows")] IReadOnlyList<ProcessloggerProcessesQueryResultRowsItem> Rows);
+
+/// <summary>A column the database sorts by before it takes the rows.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessloggerFocusQueryParamsSortBy>))]
+public enum ProcessloggerFocusQueryParamsSortBy
+{
+    [JsonStringEnumMemberName("FocusedAtUtc")] FocusedAtUtc,
+    [JsonStringEnumMemberName("FocusLostAtUtc")] FocusLostAtUtc,
+    [JsonStringEnumMemberName("ProcessName")] ProcessName,
+}
+
+public sealed record ProcessloggerFocusQueryParams(
+    [property: JsonPropertyName("include"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Include = null,
+    [property: JsonPropertyName("exclude"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Exclude = null,
+    [property: JsonPropertyName("includeMode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProcessloggerProcessesQueryParamsIncludeMode? IncludeMode = null,
+    [property: JsonPropertyName("excludeMode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProcessloggerProcessesQueryParamsIncludeMode? ExcludeMode = null,
+    [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null,
+    [property: JsonPropertyName("sortBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProcessloggerFocusQueryParamsSortBy? SortBy = null,
+    [property: JsonPropertyName("descending"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Descending = null);
+
+/// <param name="FocusedAtUtc">ISO 8601 UTC time.</param>
+public sealed record ProcessloggerFocusQueryResultRowsItem(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("processId")] long ProcessId,
+    [property: JsonPropertyName("processName")] string? ProcessName,
+    [property: JsonPropertyName("windowTitle")] string? WindowTitle,
+    [property: JsonPropertyName("focusedAtUtc")] string FocusedAtUtc,
+    [property: JsonPropertyName("focusLostAtUtc")] string? FocusLostAtUtc);
+
+public sealed record ProcessloggerFocusQueryResult(
+    [property: JsonPropertyName("rows")] IReadOnlyList<ProcessloggerFocusQueryResultRowsItem> Rows);
+
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessloggerColumnsValuesParamsEntity>))]
+public enum ProcessloggerColumnsValuesParamsEntity
+{
+    [JsonStringEnumMemberName("process")] Process,
+    [JsonStringEnumMemberName("focus")] Focus,
+}
+
+/// <param name="Column">A column of the entity's table, e.g. Name.</param>
+public sealed record ProcessloggerColumnsValuesParams(
+    [property: JsonPropertyName("entity")] ProcessloggerColumnsValuesParamsEntity Entity,
+    [property: JsonPropertyName("column")] string Column);
+
+/// <param name="Values">Every distinct value the database holds, as invariant text.</param>
+public sealed record ProcessloggerColumnsValuesResult(
+    [property: JsonPropertyName("values")] IReadOnlyList<string?> Values);
+
+/// <param name="Path">The file the kit's saveFile dialog returned; it already confirmed any overwrite.</param>
+/// <param name="Csv">The rows the tab shows, as CSV.</param>
+public sealed record ProcessloggerExportCsvParams(
+    [property: JsonPropertyName("entity")] ProcessloggerColumnsValuesParamsEntity Entity,
+    [property: JsonPropertyName("path")] string Path,
+    [property: JsonPropertyName("csv")] string Csv);
+
+public sealed record ProcessloggerExportCsvResult(
+    [property: JsonPropertyName("fileName")] string FileName);
+
+public sealed record ProcessloggerSettingsOpenParams();
+
+public sealed record ProcessloggerSettingsOpenResult(
+    [property: JsonPropertyName("message")] string Message);
+
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessloggerSettingsStateTheme>))]
+public enum ProcessloggerSettingsStateTheme
+{
+    [JsonStringEnumMemberName("light")] Light,
+    [JsonStringEnumMemberName("dark")] Dark,
+    [JsonStringEnumMemberName("system")] System,
+}
+
+/// <param name="RefreshSeconds">Auto-refresh interval of both tabs.</param>
+public sealed record ProcessloggerSettingsState(
+    [property: JsonPropertyName("refreshSeconds")] long RefreshSeconds,
+    [property: JsonPropertyName("theme")] ProcessloggerSettingsStateTheme Theme);
 
 /// <summary>The wire name of each method.</summary>
 public static class ProcessLoggerMethodNames
 {
-    public const string AppGreet = "app.greet";
+    public const string ProcessesQuery = "processlogger.processes.query";
+    public const string FocusQuery = "processlogger.focus.query";
+    public const string ColumnsValues = "processlogger.columns.values";
+    public const string ExportCsv = "processlogger.export.csv";
+    public const string SettingsOpen = "processlogger.settings.open";
 }
 
 /// <summary>Each state path.</summary>
 public static class ProcessLoggerStatePaths
 {
-    public const string AppStatus = "app.status";
+    public const string Settings = "processlogger.settings";
 }
 
 /// <summary>Each event name, without the event. prefix (ElectronEvents.Publish takes it so).</summary>

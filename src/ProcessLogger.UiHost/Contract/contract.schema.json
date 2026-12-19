@@ -3,49 +3,463 @@
   "$id": "urn:mindattic:contract:ProcessLogger",
   "title": "ProcessLogger contract",
   "methods": {
-    "app.greet": {
-      "description": "Greets the name and counts the greeting.",
+    "processlogger.processes.query": {
+      "description": "The process rows the filter keeps, sorted and cut to take (was queryProcesses).",
       "params": {
         "type": "object",
         "properties": {
-          "name": {
+          "include": {
             "type": "string"
+          },
+          "exclude": {
+            "type": "string"
+          },
+          "includeMode": {
+            "type": "string",
+            "enum": [
+              "PartialText",
+              "ExactString",
+              "Regex"
+            ]
+          },
+          "excludeMode": {
+            "type": "string",
+            "enum": [
+              "PartialText",
+              "ExactString",
+              "Regex"
+            ]
+          },
+          "take": {
+            "type": "integer",
+            "description": "Rows to load; 100 when left out."
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "OpenedUtc",
+              "ClosedUtc",
+              "DurationMs",
+              "Name",
+              "PeakWorkingSetBytes"
+            ],
+            "description": "A column the database sorts by before it takes the rows."
+          },
+          "descending": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "processId": {
+                  "type": "integer"
+                },
+                "parentProcessId": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "parentProcessName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "path": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "commandLine": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "None",
+                    "Etw",
+                    "Wmi",
+                    "Both"
+                  ]
+                },
+                "openedUtc": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "closedUtc": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "durationMs": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "peakWorkingSetBytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "peakPrivateBytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "finalWorkingSetBytes": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sampleCount": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "processId",
+                "parentProcessId",
+                "parentProcessName",
+                "name",
+                "title",
+                "path",
+                "commandLine",
+                "source",
+                "openedUtc",
+                "closedUtc",
+                "durationMs",
+                "peakWorkingSetBytes",
+                "peakPrivateBytes",
+                "finalWorkingSetBytes",
+                "sampleCount"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
-          "name"
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "processlogger.focus.query": {
+      "description": "The focus rows the filter keeps, sorted and cut to take (was queryFocus).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "include": {
+            "type": "string"
+          },
+          "exclude": {
+            "type": "string"
+          },
+          "includeMode": {
+            "type": "string",
+            "enum": [
+              "PartialText",
+              "ExactString",
+              "Regex"
+            ]
+          },
+          "excludeMode": {
+            "type": "string",
+            "enum": [
+              "PartialText",
+              "ExactString",
+              "Regex"
+            ]
+          },
+          "take": {
+            "type": "integer",
+            "description": "Rows to load; 100 when left out."
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "FocusedAtUtc",
+              "FocusLostAtUtc",
+              "ProcessName"
+            ],
+            "description": "A column the database sorts by before it takes the rows."
+          },
+          "descending": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "processId": {
+                  "type": "integer"
+                },
+                "processName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "windowTitle": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "focusedAtUtc": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "focusLostAtUtc": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "processId",
+                "processName",
+                "windowTitle",
+                "focusedAtUtc",
+                "focusLostAtUtc"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "processlogger.columns.values": {
+      "description": "The distinct values of one column, for its checklist filter (was getColumnValues).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "enum": [
+              "process",
+              "focus"
+            ]
+          },
+          "column": {
+            "type": "string",
+            "description": "A column of the entity's table, e.g. Name."
+          }
+        },
+        "required": [
+          "entity",
+          "column"
         ],
         "additionalProperties": false
       },
       "result": {
         "type": "object",
         "properties": {
-          "text": {
+          "values": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Every distinct value the database holds, as invariant text."
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "processlogger.export.csv": {
+      "description": "Writes the CSV to the chosen file (was exportCsv; the WPF Save dialog becomes the kit's saveFile).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entity": {
+            "type": "string",
+            "enum": [
+              "process",
+              "focus"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "The file the kit's saveFile dialog returned; it already confirmed any overwrite."
+          },
+          "csv": {
+            "type": "string",
+            "description": "The rows the tab shows, as CSV."
+          }
+        },
+        "required": [
+          "entity",
+          "path",
+          "csv"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "fileName": {
             "type": "string"
           }
         },
         "required": [
-          "text"
+          "fileName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "processlogger.settings.open": {
+      "description": "Opens ProcessLogger's tab in MindAttic Vault, or says which file to edit (was openSettings).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
         ],
         "additionalProperties": false
       }
     }
   },
   "state": {
-    "app.status": {
+    "processlogger.settings": {
       "type": "object",
       "properties": {
-        "startedAt": {
-          "type": "string",
-          "description": "ISO 8601 UTC time."
+        "refreshSeconds": {
+          "type": "integer",
+          "description": "Auto-refresh interval of both tabs."
         },
-        "greetings": {
-          "type": "integer"
+        "theme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark",
+            "system"
+          ]
         }
       },
       "required": [
-        "startedAt",
-        "greetings"
+        "refreshSeconds",
+        "theme"
       ],
       "additionalProperties": false
     }

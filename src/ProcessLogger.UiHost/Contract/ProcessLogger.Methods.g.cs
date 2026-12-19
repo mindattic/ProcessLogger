@@ -15,7 +15,23 @@ namespace ProcessLogger.Contract;
 /// <summary>The ProcessLogger host methods. Register an implementation in DI and map it with MapHostMethods&lt;IProcessLoggerMethods&gt;().</summary>
 public interface IProcessLoggerMethods
 {
-    /// <summary>Greets the name and counts the greeting.</summary>
-    [HostMethod(ProcessLoggerMethodNames.AppGreet)]
-    Task<AppGreetResult> AppGreetAsync(AppGreetParams parameters, CancellationToken cancellationToken);
+    /// <summary>The process rows the filter keeps, sorted and cut to take (was queryProcesses).</summary>
+    [HostMethod(ProcessLoggerMethodNames.ProcessesQuery)]
+    Task<ProcessloggerProcessesQueryResult> ProcessesQueryAsync(ProcessloggerProcessesQueryParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The focus rows the filter keeps, sorted and cut to take (was queryFocus).</summary>
+    [HostMethod(ProcessLoggerMethodNames.FocusQuery)]
+    Task<ProcessloggerFocusQueryResult> FocusQueryAsync(ProcessloggerFocusQueryParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The distinct values of one column, for its checklist filter (was getColumnValues).</summary>
+    [HostMethod(ProcessLoggerMethodNames.ColumnsValues)]
+    Task<ProcessloggerColumnsValuesResult> ColumnsValuesAsync(ProcessloggerColumnsValuesParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Writes the CSV to the chosen file (was exportCsv; the WPF Save dialog becomes the kit's saveFile).</summary>
+    [HostMethod(ProcessLoggerMethodNames.ExportCsv)]
+    Task<ProcessloggerExportCsvResult> ExportCsvAsync(ProcessloggerExportCsvParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Opens ProcessLogger's tab in MindAttic Vault, or says which file to edit (was openSettings).</summary>
+    [HostMethod(ProcessLoggerMethodNames.SettingsOpen)]
+    Task<ProcessloggerSettingsOpenResult> SettingsOpenAsync(ProcessloggerSettingsOpenParams parameters, CancellationToken cancellationToken);
 }
