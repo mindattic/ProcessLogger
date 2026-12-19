@@ -1,22 +1,106 @@
+using System.Globalization;
+using MindAttic.Components.Electron.Host;
 using ProcessLogger.Contract;
+using ProcessLogger.Core.Data;
+using ProcessLogger.Core.Logging;
+using ProcessLogger.Core.Query;
 
 namespace ProcessLogger.UiHost;
 
-/// <summary>The contract's methods (contract.ts in the Electron app); the bodies come with the UiHost feature.</summary>
-public sealed class AppMethods : IProcessLoggerMethods
+/// <summary>The contract's methods (contract.ts in the Electron app) over ProcessLogger.Core.</summary>
+public sealed class AppMethods(
+    ProcessEventQueryService processQueryService,
+    FocusEventQueryService focusQueryService,
+    ColumnValuesService columnValuesService,
+    RepeatFailureGate failureGate,
+    ILogger<AppMethods> logger) : IProcessLoggerMethods
 {
-    public Task<ProcessloggerProcessesQueryResult> ProcessesQueryAsync(ProcessloggerProcessesQueryParams parameters, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    private const int DefaultTake = 100;
 
-    public Task<ProcessloggerFocusQueryResult> FocusQueryAsync(ProcessloggerFocusQueryParams parameters, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async Task<ProcessloggerProcessesQueryResult> ProcessesQueryAsync(ProcessloggerProcessesQueryParams parameters, CancellationToken cancellationToken)
+    {
+        var query = new ProcessEventQuery(
+            Include: ReadFilter(parameters.Include, parameters.IncludeMode),
+            Exclude: ReadFilter(parameters.Exclude, parameters.ExcludeMode),
+            Take: (int)(parameters.Take ?? DefaultTake),
+            SortBy: ReadSort(parameters.SortBy?.ToString(), ProcessEventSortColumn.OpenedUtc, parameters.Descending, out var descending),
+            Descending: descending);
 
-    public Task<ProcessloggerColumnsValuesResult> ColumnsValuesAsync(ProcessloggerColumnsValuesParams parameters, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        var rows = await RunAsync(ProcessLoggerMethodNames.ProcessesQuery, () => processQueryService.QueryAsync(query, cancellationToken));
+        return new ProcessloggerProcessesQueryResult(rows.Select(ToRow).ToList());
+    }
+
+    public async Task<ProcessloggerFocusQueryResult> FocusQueryAsync(ProcessloggerFocusQueryParams parameters, CancellationToken cancellationToken)
+    {
+        var query = new FocusEventQuery(
+            Include: ReadFilter(parameters.Include, parameters.IncludeMode),
+            Exclude: ReadFilter(parameters.Exclude, parameters.ExcludeMode),
+            Take: (int)(parameters.Take ?? DefaultTake),
+            SortBy: ReadSort(parameters.SortBy?.ToString(), FocusEventSortColumn.FocusedAtUtc, parameters.Descending, out var descending),
+            Descending: descending);
+
+        var rows = await RunAsync(ProcessLoggerMethodNames.FocusQuery, () => focusQueryService.QueryAsync(query, cancellationToken));
+        return new ProcessloggerFocusQueryResult(rows.Select(ToRow).ToList());
+    }
+
+    public async Task<ProcessloggerColumnsValuesResult> ColumnsValuesAsync(ProcessloggerColumnsValuesParams parameters, CancellationToken cancellationToken)
+    {
+        var entity = parameters.Entity == ProcessloggerColumnsValuesParamsEntity.Focus ? "focus" : "process";
+        return new ProcessloggerColumnsValuesResult(await columnValuesService.GetValuesAsync(entity, parameters.Column, cancellationToken));
+    }
 
     public Task<ProcessloggerExportCsvResult> ExportCsvAsync(ProcessloggerExportCsvParams parameters, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
     public Task<ProcessloggerSettingsOpenResult> SettingsOpenAsync(ProcessloggerSettingsOpenParams parameters, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
+
+    /// <summary>An invalid filter (a bad regex) is the call's error, logged once until the method next succeeds.</summary>
+    private async Task<T> RunAsync<T>(string method, Func<Task<T>> query)
+    {
+        try
+        {
+            var result = await query();
+            failureGate.Succeeded(method);
+            return result;
+        }
+        catch (ArgumentException ex)
+        {
+            if (failureGate.ShouldLog(method, ex.Message)) logger.LogWarning("Viewer {Action} failed: {Message}", method, ex.Message);
+            throw new HostMethodException(JsonRpcErrorCodes.InvalidParams, ex.Message);
+        }
+    }
+
+    /// <summary>Blank text is no filter; the mode defaults to partial text.</summary>
+    private static TextFilter? ReadFilter(string? text, ProcessloggerProcessesQueryParamsIncludeMode? mode)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        return new TextFilter(text, mode is { } m ? Enum.Parse<TextFilterMode>(m.ToString()) : TextFilterMode.PartialText);
+    }
+
+    /// <summary>The column the database sorts by before taking the rows; a column the query service can't sort falls
+    /// back to the default, newest first.</summary>
+    private static TSort ReadSort<TSort>(string? sortBy, TSort fallback, bool? requestedDescending, out bool descending) where TSort : struct, Enum
+    {
+        if (Enum.TryParse<TSort>(sortBy, ignoreCase: false, out var col) && Enum.IsDefined(col))
+        {
+            descending = requestedDescending ?? true;
+            return col;
+        }
+        descending = true;
+        return fallback;
+    }
+
+    private static ProcessloggerProcessesQueryResultRowsItem ToRow(ProcessEvent e) => new(
+        e.Id, e.ProcessId, e.ParentProcessId, e.ParentProcessName, e.Name, e.Title, e.Path, e.CommandLine,
+        Enum.Parse<ProcessloggerProcessesQueryResultRowsItemSource>(e.Source.ToString()),
+        Iso(e.OpenedUtc), e.ClosedUtc is { } closed ? Iso(closed) : null,
+        e.DurationMs, e.PeakWorkingSetBytes, e.PeakPrivateBytes, e.FinalWorkingSetBytes, e.SampleCount);
+
+    private static ProcessloggerFocusQueryResultRowsItem ToRow(FocusEvent e) => new(
+        e.Id, e.ProcessId, e.ProcessName, e.WindowTitle,
+        Iso(e.FocusedAtUtc), e.FocusLostAtUtc is { } lost ? Iso(lost) : null);
+
+    private static string Iso(DateTime utc) =>
+        DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture);
 }
