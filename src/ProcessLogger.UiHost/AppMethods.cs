@@ -1,7 +1,6 @@
 using System.Globalization;
 using MindAttic.Components.Electron.Host;
 using MindAttic.Export.Artifacts;
-using MindAttic.Vault.Launch;
 using MindAttic.Vault.Settings;
 using ProcessLogger.Contract;
 using ProcessLogger.Core.Data;
@@ -17,6 +16,8 @@ public sealed class AppMethods(
     FocusEventQueryService focusQueryService,
     ColumnValuesService columnValuesService,
     RepeatFailureGate failureGate,
+    ISettingsStore<ProcessLoggerOptions> settingsStore,
+    OpenVaultSettings openSettings,
     ILogger<AppMethods> logger) : IProcessLoggerMethods
 {
     private const int DefaultTake = 100;
@@ -74,9 +75,9 @@ public sealed class AppMethods(
     /// <summary>The cog: ProcessLogger's tab in MindAttic.Vault.Desktop, where the settings are edited and saved.</summary>
     public Task<ProcessloggerSettingsOpenResult> SettingsOpenAsync(ProcessloggerSettingsOpenParams parameters, CancellationToken cancellationToken)
     {
-        var message = VaultSettings.Open(ProcessLoggerOptions.AppId)
+        var message = openSettings(ProcessLoggerOptions.AppId)
             ? "Opened ProcessLogger's settings in MindAttic Vault. Saved changes apply when you switch back here."
-            : $"MindAttic Vault isn't installed; edit {JsonSettingsStore<ProcessLoggerOptions>.ForSettingsApp().FilePath} instead.";
+            : $"MindAttic Vault isn't installed; edit {settingsStore.FilePath} instead.";
         return Task.FromResult(new ProcessloggerSettingsOpenResult(message));
     }
 

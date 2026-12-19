@@ -8,7 +8,8 @@ namespace ProcessLogger.UiHost;
 
 /// <summary>Publishes the processlogger.settings state path at start and patches it when Vault.Desktop saves a
 /// change to ProcessLogger's settings file (PL-T76; the WPF viewer re-read it on window activation).</summary>
-public sealed class SettingsStatePublisher(IElectronState state, ILogger<SettingsStatePublisher> logger) : IHostedService, IDisposable
+public sealed class SettingsStatePublisher(
+    IElectronState state, ISettingsStore<ProcessLoggerOptions> settingsStore, ILogger<SettingsStatePublisher> logger) : IHostedService, IDisposable
 {
     private readonly Lock _gate = new();
     private ViewerSettings? _published;
@@ -18,7 +19,7 @@ public sealed class SettingsStatePublisher(IElectronState state, ILogger<Setting
     {
         Publish();
 
-        var filePath = JsonSettingsStore<ProcessLoggerOptions>.ForSettingsApp().FilePath;
+        var filePath = settingsStore.FilePath;
         var directory = Path.GetDirectoryName(filePath)!;
         Directory.CreateDirectory(directory);
         _watcher = new FileSystemWatcher(directory, Path.GetFileName(filePath))
@@ -49,7 +50,7 @@ public sealed class SettingsStatePublisher(IElectronState state, ILogger<Setting
             ViewerSettings settings;
             try
             {
-                settings = ViewerSettings.Read();
+                settings = ViewerSettings.Read(settingsStore);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
