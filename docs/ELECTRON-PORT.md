@@ -72,7 +72,7 @@ The page posts `{ action, ... }` with `window.chrome.webview.postMessage` (`app.
 | `queryProcesses` | `app.js:150` | `include`, `exclude`, `includeMode`, `excludeMode`, `take`, `sortBy`, `descending` | `HandleQueryProcessesAsync` (`:166`), `ProcessEventQueryService.QueryAsync` | `processlogger.processes.query` returns rows |
 | `queryFocus` | `app.js:150` | same | `HandleQueryFocusAsync` (`:188`), `FocusEventQueryService.QueryAsync` | `processlogger.focus.query` returns rows |
 | `getColumnValues` | `app.js:319` | `entity` (`process`/`focus`), `column` | `HandleGetColumnValuesAsync` (`:236`) | `processlogger.columns.values` returns the distinct values |
-| `exportCsv` | `app.js:196` | `entity`, `csv`, `suggestedName` | `HandleExportCsvAsync` (`:280`): Save dialog, `ArtifactWriter.WriteTextAsync` | `processlogger.export.csv`: Main's save dialog (kit) picks the path, the UiHost writes the file; returns the file name or cancelled |
+| `exportCsv` | `app.js:196` | `entity`, `csv`, `suggestedName` | `HandleExportCsvAsync` (`:280`): Save dialog, `ArtifactWriter.WriteTextAsync` | `processlogger.export.csv`: the kit's `saveFile` dialog picks the path (a cancel never calls the host), the UiHost writes the file and returns its name |
 | `ready` | `app.js:589` | none | sets `_pageReady`, pushes settings | dropped: the renderer reads the `processlogger.settings` state path on connect |
 | `openSettings` | `app.js:578` | none | `HandleOpenSettingsAsync` (`:85`), `VaultSettings.Open` | `processlogger.settings.open` returns the status message |
 | `jsError` | `app.js:13,16` | `message`, `source` | logs an error | dropped: the kit's renderer error reporting logs it |
@@ -87,5 +87,5 @@ The page posts `{ action, ... }` with `window.chrome.webview.postMessage` (`app.
 | `onColumnValues` | after `getColumnValues` | the result of `columns.values` |
 | `onExportSaved` | after a save | the result of `export.csv` |
 | `onError` | an invalid filter (`ArgumentException`), a failed export, a handler that threw | the call's JSON-RPC error; the once-per-message logging (`_lastLoggedError`, PL-T73) stays in the UiHost |
-| `applySettings` | page ready, and window activation when the Vault settings changed | state path `processlogger.settings` (`refreshSeconds`, `theme`), refreshed when the window is focused |
+| `applySettings` | page ready, and window activation when the Vault settings changed | state path `processlogger.settings` (`refreshSeconds`, `theme`), published at start and patched when the Vault settings file changes |
 | `onSettingsStatus` | after `openSettings` | the result of `settings.open` |
