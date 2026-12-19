@@ -2,7 +2,7 @@
 # ProcessLogger
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/processlogger/)**
+[![ProcessLogger tour](https://mindattic.com/projects/processlogger/shots/processlogger-shot-00.jpg)](https://mindattic.com/projects/processlogger/)
 <!-- /mindattic:showcase -->
 
 Catch whatever stole focus from your game: ProcessLogger records every Windows process start and exit, even sub-second ones, with memory peaks and every foreground-window change, in a filterable viewer.
