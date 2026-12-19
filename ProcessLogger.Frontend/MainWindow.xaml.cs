@@ -10,6 +10,7 @@ using Microsoft.Win32;
 using MindAttic.Export.Artifacts;
 using MindAttic.Vault.Launch;
 using MindAttic.Vault.Settings;
+using ProcessLogger.Core.Logging;
 using ProcessLogger.Core.Options;
 using ProcessLogger.Core.Query;
 
@@ -29,35 +30,29 @@ public partial class MainWindow : Window
 
     private readonly ProcessEventQueryService _processQueryService;
     private readonly FocusEventQueryService _focusQueryService;
+    private readonly ColumnValuesService _columnValuesService;
 
     /// <summary>The refresh interval and theme the page last received, so activation only posts a real change.</summary>
     private ViewerSettings? _sentSettings;
     private bool _pageReady;
     private readonly ILogger<MainWindow> _logger;
 
-    /// <summary>The last failure logged per action; see <see cref="PostErrorAsync"/>.</summary>
-    private readonly Dictionary<string, string> _lastLoggedError = new();
+    /// <summary>Logs each action's failure once until it next succeeds; see <see cref="PostErrorAsync"/>.</summary>
+    private readonly RepeatFailureGate _failureGate = new();
 
-    public MainWindow(ProcessEventQueryService processQueryService, FocusEventQueryService focusQueryService, ILogger<MainWindow> logger)
+    public MainWindow(ProcessEventQueryService processQueryService, FocusEventQueryService focusQueryService,
+        ColumnValuesService columnValuesService, ILogger<MainWindow> logger)
     {
         InitializeComponent();
         _processQueryService = processQueryService;
         _focusQueryService = focusQueryService;
+        _columnValuesService = columnValuesService;
         _logger = logger;
 
         // Vault.Desktop saves the settings file while this window is in the background; switching back applies them.
         Activated += async (_, _) => await PushSettingsAsync(force: false);
 
         _ = InitializeBrowserAsync();
-    }
-
-    /// <summary>The viewer's share of the Vault settings, as the page applies them (PL-T76).</summary>
-    private sealed record ViewerSettings(int RefreshSeconds, string Theme);
-
-    private static ViewerSettings ReadViewerSettings()
-    {
-        var options = ProcessLoggerOptions.Load();
-        return new ViewerSettings(options.EffectiveRefreshIntervalSeconds, options.EffectiveTheme);
     }
 
     /// <summary>Reads the Vault settings and hands the page its refresh interval and theme when they changed
@@ -68,7 +63,7 @@ public partial class MainWindow : Window
         ViewerSettings settings;
         try
         {
-            settings = ReadViewerSettings();
+            settings = ViewerSettings.Read();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -177,7 +172,7 @@ public partial class MainWindow : Window
                 Descending: descending);
 
             var rows = await _processQueryService.QueryAsync(query);
-            _lastLoggedError.Remove("queryProcesses");
+            _failureGate.Succeeded("queryProcesses");
             await PostAsync("onProcessRows", rows);
         }
         catch (ArgumentException ex)
@@ -198,7 +193,7 @@ public partial class MainWindow : Window
                 Descending: descending);
 
             var rows = await _focusQueryService.QueryAsync(query);
-            _lastLoggedError.Remove("queryFocus");
+            _failureGate.Succeeded("queryFocus");
             await PostAsync("onFocusRows", rows);
         }
         catch (ArgumentException ex)
@@ -238,35 +233,9 @@ public partial class MainWindow : Window
         var column = msg["column"]?.GetValue<string>();
         if (entity is null || column is null) return;
 
-        var values = entity == "focus"
-            ? await GetFocusColumnValuesAsync(column)
-            : await GetProcessColumnValuesAsync(column);
-
+        var values = await _columnValuesService.GetValuesAsync(entity, column);
         await PostAsync("onColumnValues", new { entity, column, values });
     }
-
-    private async Task<object?[]> GetProcessColumnValuesAsync(string column) => column switch
-    {
-        "Name" => (await _processQueryService.GetDistinctValuesAsync(e => e.Name)).Cast<object?>().ToArray(),
-        "Title" => (await _processQueryService.GetDistinctValuesAsync(e => e.Title)).Cast<object?>().ToArray(),
-        "ProcessId" => (await _processQueryService.GetDistinctValuesAsync(e => e.ProcessId)).Cast<object?>().ToArray(),
-        "ParentProcessName" => (await _processQueryService.GetDistinctValuesAsync(e => e.ParentProcessName)).Cast<object?>().ToArray(),
-        "Path" => (await _processQueryService.GetDistinctValuesAsync(e => e.Path)).Cast<object?>().ToArray(),
-        "DurationMs" => (await _processQueryService.GetDistinctValuesAsync(e => e.DurationMs)).Cast<object?>().ToArray(),
-        "PeakWorkingSetBytes" => (await _processQueryService.GetDistinctValuesAsync(e => e.PeakWorkingSetBytes)).Cast<object?>().ToArray(),
-        "FinalWorkingSetBytes" => (await _processQueryService.GetDistinctValuesAsync(e => e.FinalWorkingSetBytes)).Cast<object?>().ToArray(),
-        "SampleCount" => (await _processQueryService.GetDistinctValuesAsync(e => e.SampleCount)).Cast<object?>().ToArray(),
-        "Source" => (await _processQueryService.GetDistinctValuesAsync(e => e.Source)).Select(s => (object?)s.ToString()).ToArray(),
-        _ => [],
-    };
-
-    private async Task<object?[]> GetFocusColumnValuesAsync(string column) => column switch
-    {
-        "ProcessName" => (await _focusQueryService.GetDistinctValuesAsync(e => e.ProcessName)).Cast<object?>().ToArray(),
-        "ProcessId" => (await _focusQueryService.GetDistinctValuesAsync(e => e.ProcessId)).Cast<object?>().ToArray(),
-        "WindowTitle" => (await _focusQueryService.GetDistinctValuesAsync(e => e.WindowTitle)).Cast<object?>().ToArray(),
-        _ => [],
-    };
 
     // A Save-dialog path is exact and the dialog already confirmed any overwrite.
     private static readonly ArtifactOptions ChosenFile = new() { Existing = ExistingArtifact.Overwrite, SanitizeName = false };
@@ -289,7 +258,7 @@ public partial class MainWindow : Window
         {
             await ArtifactWriter.WriteTextAsync(
                 Path.GetDirectoryName(dialog.FileName)!, Path.GetFileName(dialog.FileName), csv, ChosenFile);
-            _lastLoggedError.Remove("exportCsv");
+            _failureGate.Succeeded("exportCsv");
             await PostAsync("onExportSaved", new { entity, fileName = Path.GetFileName(dialog.FileName) });
         }
         catch (IOException ex)
@@ -310,9 +279,7 @@ public partial class MainWindow : Window
     /// action next succeeds, so a filter left invalid cannot grow the log (PL-T73).</remarks>
     private async Task PostErrorAsync(string action, string message, string? entity = null, bool alreadyLogged = false)
     {
-        var repeat = _lastLoggedError.TryGetValue(action, out var last) && last == message;
-        _lastLoggedError[action] = message;
-        if (!alreadyLogged && !repeat) _logger.LogWarning("Viewer {Action} failed: {Message}", action, message);
+        if (_failureGate.ShouldLog(action, message) && !alreadyLogged) _logger.LogWarning("Viewer {Action} failed: {Message}", action, message);
         var json = JsonSerializer.Serialize(new { action, message, entity }, JsonOptions);
         await TryExecuteScriptAsync($"window.processLogger.onError({json})");
     }

@@ -35,6 +35,7 @@ public partial class App : Application
         services.AddPooledDbContextFactory<ProcessLoggerDbContext>(o => o.UseSqlite($"Data Source={databasePath}"));
         services.AddSingleton<ProcessEventQueryService>();
         services.AddSingleton<FocusEventQueryService>();
+        services.AddSingleton<ColumnValuesService>();
         _services = services.BuildServiceProvider();
 
         var logger = _services.GetRequiredService<ILogger<App>>();
@@ -44,6 +45,7 @@ public partial class App : Application
         var window = new MainWindow(
             _services.GetRequiredService<ProcessEventQueryService>(),
             _services.GetRequiredService<FocusEventQueryService>(),
+            _services.GetRequiredService<ColumnValuesService>(),
             _services.GetRequiredService<ILogger<MainWindow>>());
         window.Show();
     }
