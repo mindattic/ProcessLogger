@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { saveFile } from "@mindattic/electron-react";
+import { saveFile, useConnectionState } from "@mindattic/electron-react";
 import { buildCsv, ENTITIES, visibleRows, type ColumnFilters, type Entity, type Row, type Sort } from "../csv";
 import { host } from "../host";
 import { EventTable } from "./EventTable";
@@ -31,6 +31,7 @@ export interface EventTabProps {
 export function EventTab({ prefix, takeOptions, query, queryError }: EventTabProps) {
   const entity = ENTITIES[prefix];
   const settings = host.useHostState("processlogger.settings");
+  const connected = useConnectionState().state === "open";
   const exportCsv = host.useHostCall("processlogger.export.csv");
   const [filter, setFilter] = useState<FilterValues>(DEFAULT_FILTER);
   const [sort, setSort] = useState<Sort>(entity.defaultSort);
@@ -61,12 +62,13 @@ export function EventTab({ prefix, takeOptions, query, queryError }: EventTabPro
 
   const seconds = settings && settings.refreshSeconds > 0 ? settings.refreshSeconds : DEFAULT_REFRESH_SECONDS;
   useEffect(() => {
+    if (!connected) return;
     void latest.current();
     const timer = setInterval(() => void latest.current(), seconds * 1000);
     return () => {
       clearInterval(timer);
     };
-  }, [seconds]);
+  }, [seconds, connected]);
 
   const sortBy = (next: Sort) => {
     setSort(next);
@@ -100,7 +102,7 @@ export function EventTab({ prefix, takeOptions, query, queryError }: EventTabPro
           sortBy(entity.defaultSort);
         }}
         onExportCsv={() => void onExport()}
-        error={queryError}
+        error={connected ? queryError : undefined}
         exportStatus={exportCsv.error ? `Export failed: ${exportCsv.error.message}` : exportStatus}
       />
       <EventTable
