@@ -4,6 +4,7 @@ export default {
   main: { bundle: [/^@mindattic\//] },
   builder: {
     appId: "com.mindattic.processlogger",
+    icon: "../../assets/process.ico",
     config: { productName: "ProcessLogger", executableName: "ProcessLogger.Electron" },
   },
 };

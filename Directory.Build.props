@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningsNotAsErrors>CS1591</WarningsNotAsErrors>
+    <Version>1</Version>
     <Company>MindAttic</Company>
     <Authors>MindAttic</Authors>
     <Copyright>Copyright (c) 2026 MindAttic</Copyright>

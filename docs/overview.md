@@ -32,7 +32,7 @@ Logger (`ProcessLogger.Cli`):
 - **Window title** of the process's main window, sampled shortly after start (best effort).
 - **Focus log:** a `SetWinEventHook` foreground hook records each window that takes focus, with its process, title, and focused and lost times.
 
-Viewer (`ProcessLogger.Frontend`):
+Viewer (`ProcessLogger.Electron.exe`; the WPF `ProcessLogger.Frontend.exe` still ships beside it until the Electron viewer reaches parity):
 
 - **Processes** and **Focus** tabs over the same database.
 - **Include and exclude** text filters with Partial text, Exact string or Regex matching, and the last 50 to 1000 rows on Processes (50 to 500 on Focus).
@@ -42,7 +42,7 @@ Viewer (`ProcessLogger.Frontend`):
 
 ## Quick start
 
-Prerequisites: Windows, the .NET 10 SDK, the Microsoft Edge WebView2 runtime, and an administrator account (the logger needs elevation for ETW and WMI tracing).
+Prerequisites: Windows, the .NET 10 SDK, Node.js (for the Electron viewer), the Microsoft Edge WebView2 runtime (for the WPF viewer), and an administrator account (the logger needs elevation for ETW and WMI tracing).
 
 ```powershell
 git clone https://github.com/mindattic/ProcessLogger.git
@@ -50,7 +50,7 @@ cd ProcessLogger
 powershell -ExecutionPolicy Bypass -File .\run.ps1 -Redeploy -RunRelease
 ```
 
-`run.bat` (or `run.ps1`) opens the MindAttic standard run menu (the shared `deploy-lib.ps1`): `1) Redeploy` builds both apps in Release (self-contained single-file exes) and deploys them to `<Release folder>\ProcessLogger` (`R:\Apps\ProcessLogger` here; what `/release` does), `2) Run Debug` builds Debug and opens the viewer (`ProcessLogger.Frontend.exe`) from its bin folder, `3) Run Release` opens the viewer from the deploy folder, and `13` is Deploy & Run. Switches skip the menu: `-Redeploy`, `-RunDebug`, `-RunRelease`, `-DryRun`. Point a desktop shortcut at the repo's `run.bat`.
+`run.bat` (or `run.ps1`) opens the MindAttic standard run menu (the shared `deploy-lib.ps1`): `1) Redeploy` builds the Electron viewer (`ProcessLogger.Electron.exe` and its UiHost), the logger and the WPF viewer in Release and deploys them to `<Release folder>\ProcessLogger` (`R:\Apps\ProcessLogger` here; what `/release` does), `2) Run Debug` runs `npm run dev` in `src\ProcessLogger.Electron`, `3) Run Release` opens the viewer from the deploy folder, and `13` is Deploy & Run. Switches skip the menu: `-Redeploy`, `-RunDebug`, `-RunRelease`, `-DryRun`. Point a desktop shortcut at the repo's `run.bat`.
 
 Start the logger from the deploy folder: `ProcessLogger.Cli.exe`. Windows shows a UAC prompt for it, because it is marked `requireAdministrator` in its manifest. When it is running, the logger console shows:
 
@@ -123,7 +123,9 @@ The NUnit tests cover the reconciling watcher and its edge cases (with a fake ca
 |---|---|
 | `ProcessLogger.Core` | Capture sources, reconciler, memory sampler, focus watcher, EF Core model and migrations, query services |
 | `ProcessLogger.Cli` | Elevated generic host that runs the watchers and applies migrations at start |
-| `ProcessLogger.Frontend` | WPF + WebView2 viewer; vanilla HTML, CSS and JS in `wwwroot` |
+| `src/ProcessLogger.Electron` | The viewer, `ProcessLogger.Electron.exe`: React on the MindAttic.Components Electron kit; `--tour` shows a demo database |
+| `src/ProcessLogger.UiHost` | The viewer's backend: the contract's queries, CSV export and settings over `ProcessLogger.Core` |
+| `ProcessLogger.Frontend` | The WPF + WebView2 viewer, shipped beside the Electron one until parity; vanilla HTML, CSS and JS in `wwwroot` |
 | `ProcessLogger.Tests` | NUnit tests |
 
 ## Limitations

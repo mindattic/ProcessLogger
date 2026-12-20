@@ -6,19 +6,18 @@
 .DESCRIPTION
     A thin wrapper over the shared deploy-lib.ps1 (Invoke-AppRun). run.bat beside it (written by deploy-lib.ps1's
     Write-RunBat) opens the same menu on a double-click.
-      1) Redeploy     builds both apps in Release (self-contained single-file win-x64, no .NET runtime needed)
+      1) Redeploy     builds the Electron viewer (ProcessLogger.Electron.exe with its UiHost), the background logger
+                      (ProcessLogger.Cli.exe) and the WPF viewer (ProcessLogger.Frontend.exe, until parity) in Release
                       and deploys them to <Release folder>\ProcessLogger (what /release does)
-      2) Run Debug    builds Debug and runs ProcessLogger.Frontend.exe (the viewer) from its bin folder; extra
-                      arguments pass through. Debug is never deployed.
-      3) Run Release  <Release folder>\ProcessLogger\ProcessLogger.Frontend.exe, started the way a double-click would
+      2) Run Debug    npm run dev in src\ProcessLogger.Electron (the viewer against a Debug UiHost); extra arguments
+                      pass through. Debug is never deployed.
+      3) Run Release  <Release folder>\ProcessLogger\ProcessLogger.Electron.exe, started the way a double-click would
                       start it
     Picks combine: 13 is Deploy & Run.
 
-    ProcessLogger's own differences, in the override block below:
-      - Plan publishes both projects into the deploy folder: ProcessLogger.Cli.exe (the background logger,
-        requireAdministrator) and ProcessLogger.Frontend.exe (the WPF viewer).
-      - Exe is the viewer, so Run Debug / Run Release open it. Start the logger from the same folder
-        (ProcessLogger.Cli.exe; Windows shows a UAC prompt).
+    .agent\publish.json makes this an electron plan with the logger and the WPF viewer beside it. The override block
+    below only names the viewer. Start the logger from the same folder (ProcessLogger.Cli.exe; Windows shows a UAC
+    prompt).
 
 .EXAMPLE
     .\run.ps1                    the menu
@@ -35,10 +34,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $Override = @{
-    Exe  = 'ProcessLogger.Frontend.exe'
-    Plan = @{ Kind = 'dotnet'; Projects = @(
-        "$PSScriptRoot\ProcessLogger.Cli\ProcessLogger.Cli.csproj",
-        "$PSScriptRoot\ProcessLogger.Frontend\ProcessLogger.Frontend.csproj") }
+    Exe = 'ProcessLogger.Electron.exe'
 }
 
 function Find-DeployLib {
