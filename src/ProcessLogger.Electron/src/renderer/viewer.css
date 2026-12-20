@@ -1,0 +1,59 @@
+/* Layout only: every look comes from the kit's controls and the --ma-* tokens. */
+
+.pl-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ma-space-2) var(--ma-space-4);
+  padding: var(--ma-space-2) 0;
+}
+
+.pl-filter-error {
+  color: var(--ma-bad);
+}
+
+.pl-status {
+  color: var(--ma-muted);
+}
+
+.pl-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pl-th {
+  display: flex;
+  align-items: center;
+  gap: var(--ma-space-1);
+  min-width: 0;
+}
+
+.pl-th > .ma-datagrid__sort {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pl-sort-glyph {
+  margin-inline-start: var(--ma-space-1);
+}
+
+.pl-col-filter__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ma-space-2);
+  padding: var(--ma-space-2);
+  min-width: 200px;
+}
+
+.pl-col-filter__actions {
+  display: flex;
+  gap: var(--ma-space-2);
+}
+
+.pl-col-filter__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ma-space-1);
+  max-height: 300px;
+  overflow-y: auto;
+}

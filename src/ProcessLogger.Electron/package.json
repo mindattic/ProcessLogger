@@ -11,6 +11,7 @@
     "release": "mindattic-electron release",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
+    "test": "node --test test/*.test.ts",
     "format": "prettier --write .",
     "contract": "mindattic-contract contract.ts --out ../ProcessLogger.UiHost/Contract"
   },
