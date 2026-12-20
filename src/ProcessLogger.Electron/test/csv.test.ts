@@ -1,4 +1,4 @@
-﻿// The viewer's row filter, sort and CSV (PL-T110). Run only when the owner asks (golden rule): npm test.
+// The viewer's row filter, sort and CSV (PL-T110). Run only when the owner asks (golden rule): npm test.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

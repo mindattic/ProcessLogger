@@ -8,6 +8,16 @@
   padding: var(--ma-space-2) 0;
 }
 
+.pl-filter-bar > .ma-form-row {
+  align-items: center;
+  gap: var(--ma-space-2);
+}
+
+.pl-filter-bar > .ma-form-row > .ma-form-row__label {
+  flex: 0 0 auto;
+  padding-top: 0;
+}
+
 .pl-filter-error {
   color: var(--ma-bad);
 }
@@ -56,4 +66,12 @@
   gap: var(--ma-space-1);
   max-height: 300px;
   overflow-y: auto;
+}
+
+.pl-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 0 var(--ma-space-3) var(--ma-space-3);
 }
