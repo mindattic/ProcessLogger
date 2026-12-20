@@ -23,6 +23,8 @@ export interface EventTableProps {
   readonly prefix: Entity;
   /** The rows to show, already filtered and sorted (visibleRows). */
   readonly rows: readonly Row[];
+  /** No query has returned yet. */
+  readonly loading: boolean;
   readonly sort: Sort;
   /** A header click: the column to sort by and its direction. */
   readonly onSortChange: (sort: Sort) => void;
@@ -35,7 +37,7 @@ export interface EventTableProps {
  * header's filter button opens a checklist of the column's values or, for times, "within the last N minutes".
  * Column order and widths persist per tab.
  */
-export function EventTable({ prefix, rows, sort, onSortChange, filters, onFiltersChange }: EventTableProps) {
+export function EventTable({ prefix, rows, loading, sort, onSortChange, filters, onFiltersChange }: EventTableProps) {
   const entity = ENTITIES[prefix];
   const anchor = useRef<HTMLElement | null>(null);
   const [openCol, setOpenCol] = useState<string | null>(null);
@@ -122,7 +124,7 @@ export function EventTable({ prefix, rows, sort, onSortChange, filters, onFilter
         selectionMode="single"
         persistKey={`processlogger-columns-${prefix}`}
         label={prefix === "process" ? "Processes" : "Focus"}
-        emptyText="No rows"
+        emptyText={loading ? "Loading..." : "No rows"}
       />
       <Popover
         anchor={anchor}

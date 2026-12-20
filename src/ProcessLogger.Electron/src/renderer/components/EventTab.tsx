@@ -36,7 +36,7 @@ export function EventTab({ prefix, takeOptions, query, queryError }: EventTabPro
   const [filter, setFilter] = useState<FilterValues>(DEFAULT_FILTER);
   const [sort, setSort] = useState<Sort>(entity.defaultSort);
   const [columnFilters, setColumnFilters] = useState<ColumnFilters>({});
-  const [rows, setRows] = useState<readonly Row[]>([]);
+  const [rows, setRows] = useState<readonly Row[]>();
   const [exportStatus, setExportStatus] = useState<string>();
 
   const refresh = useCallback(
@@ -75,7 +75,7 @@ export function EventTab({ prefix, takeOptions, query, queryError }: EventTabPro
     void refresh(next);
   };
 
-  const shown = visibleRows(prefix, rows, columnFilters, sort);
+  const shown = visibleRows(prefix, rows ?? [], columnFilters, sort);
 
   const onExport = async () => {
     setExportStatus("");
@@ -108,6 +108,7 @@ export function EventTab({ prefix, takeOptions, query, queryError }: EventTabPro
       <EventTable
         prefix={prefix}
         rows={shown}
+        loading={rows === undefined}
         sort={sort}
         onSortChange={sortBy}
         filters={columnFilters}

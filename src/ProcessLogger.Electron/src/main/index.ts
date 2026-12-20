@@ -8,5 +8,6 @@ void createApp({
   backend: {
     appName: "ProcessLogger",
     devPath: "../ProcessLogger.UiHost/bin/Debug/net10.0-windows/ProcessLogger.UiHost.exe",
+    discoveryTimeoutMs: 90_000,
   },
 });

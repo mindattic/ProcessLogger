@@ -8,6 +8,13 @@
     <IsPackable>false</IsPackable>
     <ElectronApp>$(MSBuildProjectDirectory)\..\ProcessLogger.Electron</ElectronApp>
     <ContractGenerator>$(ElectronApp)\node_modules\@mindattic\electron-bridge\bin\mindattic-contract.mjs</ContractGenerator>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- The deployed UiHost is one file (PL-T123): from R:\Apps on a USB disk, its ~480 loose runtime files are 36 once
+       bundled, and a warm start writes its discovery file in 5-7 s instead of ~9 s. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
   </PropertyGroup>
 
   <ItemGroup>
