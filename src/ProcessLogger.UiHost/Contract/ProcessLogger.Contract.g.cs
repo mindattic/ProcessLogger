@@ -143,6 +143,19 @@ public sealed record ProcessloggerSettingsState(
     [property: JsonPropertyName("refreshSeconds")] long RefreshSeconds,
     [property: JsonPropertyName("theme")] ProcessloggerSettingsStateTheme Theme);
 
+[JsonConverter(typeof(JsonStringEnumConverter<ProcessloggerLoggerStateState>))]
+public enum ProcessloggerLoggerStateState
+{
+    [JsonStringEnumMemberName("Running")] Running,
+    [JsonStringEnumMemberName("Stopped")] Stopped,
+    [JsonStringEnumMemberName("NeverStarted")] NeverStarted,
+}
+
+public sealed record ProcessloggerLoggerState(
+    [property: JsonPropertyName("state")] ProcessloggerLoggerStateState State,
+    [property: JsonPropertyName("sinceUtc")] string? SinceUtc,
+    [property: JsonPropertyName("message")] string Message);
+
 /// <summary>The wire name of each method.</summary>
 public static class ProcessLoggerMethodNames
 {
@@ -157,6 +170,7 @@ public static class ProcessLoggerMethodNames
 public static class ProcessLoggerStatePaths
 {
     public const string Settings = "processlogger.settings";
+    public const string Logger = "processlogger.logger";
 }
 
 /// <summary>Each event name, without the event. prefix (ElectronEvents.Publish takes it so).</summary>

@@ -462,6 +462,39 @@
         "theme"
       ],
       "additionalProperties": false
+    },
+    "processlogger.logger": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "Running",
+            "Stopped",
+            "NeverStarted"
+          ]
+        },
+        "sinceUtc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 UTC time: when it started recording, or stopped."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "sinceUtc",
+        "message"
+      ],
+      "additionalProperties": false
     }
   },
   "events": {}

@@ -27,6 +27,7 @@ public static class UiHostServices
         bool tour = false)
     {
         builder.Services.AddSingleton(new TourMode(tour));
+        builder.Services.AddSingleton(new LoggerDatabase(databasePath));
         builder.AddContract<IProcessLoggerMethods, AppMethods>();
         builder.Services.AddPooledDbContextFactory<ProcessLoggerDbContext>(o => o.UseSqlite($"Data Source={databasePath}"));
         builder.Services.AddSingleton<ProcessEventQueryService>();
@@ -36,6 +37,7 @@ public static class UiHostServices
         builder.Services.AddSingleton(settingsStore);
         builder.Services.AddSingleton(openSettings);
         builder.Services.AddHostedService<SettingsStatePublisher>();
+        builder.Services.AddHostedService<LoggerStatusPublisher>();
         return builder;
     }
 }

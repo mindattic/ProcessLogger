@@ -89,6 +89,10 @@ body,
   padding: var(--ma-space-1) var(--ma-space-3) 0;
 }
 
+.pl-logger-status {
+  margin-inline-end: auto;
+}
+
 .pl-tabs {
   display: flex;
   flex-direction: column;

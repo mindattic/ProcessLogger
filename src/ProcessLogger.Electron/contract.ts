@@ -90,5 +90,10 @@ export default defineContract({
       refreshSeconds: t.integer().describe("Auto-refresh interval of both tabs."),
       theme: t.enum(["light", "dark", "system"]),
     }),
+    "processlogger.logger": t.object({
+      state: t.enum(["Running", "Stopped", "NeverStarted"]),
+      sinceUtc: t.nullable(t.string().describe("ISO 8601 UTC time: when it started recording, or stopped.")),
+      message: t.string(),
+    }),
   },
 });
