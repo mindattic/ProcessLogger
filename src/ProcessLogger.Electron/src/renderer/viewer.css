@@ -68,6 +68,39 @@
   overflow-y: auto;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.pl-viewer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.pl-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ma-space-2);
+  padding: var(--ma-space-1) var(--ma-space-3) 0;
+}
+
+.pl-tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pl-tabs > .ma-tabs__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .pl-tab {
   display: flex;
   flex-direction: column;
