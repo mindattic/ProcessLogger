@@ -12,6 +12,9 @@ namespace ProcessLogger.UiHost;
 /// <summary>Opens an app's tab in MindAttic.Vault.Desktop; false when Vault isn't installed.</summary>
 public delegate bool OpenVaultSettings(string appId);
 
+/// <summary>A tour (MINDATTIC_TOUR=1): the demo database, and export and the settings cog do nothing real.</summary>
+public sealed record TourMode(bool Enabled);
+
 public static class UiHostServices
 {
     /// <summary>The contract and what it runs on: the logger's database, its Vault settings file and the link that
@@ -20,8 +23,10 @@ public static class UiHostServices
         this WebApplicationBuilder builder,
         string databasePath,
         ISettingsStore<ProcessLoggerOptions> settingsStore,
-        OpenVaultSettings openSettings)
+        OpenVaultSettings openSettings,
+        bool tour = false)
     {
+        builder.Services.AddSingleton(new TourMode(tour));
         builder.AddContract<IProcessLoggerMethods, AppMethods>();
         builder.Services.AddPooledDbContextFactory<ProcessLoggerDbContext>(o => o.UseSqlite($"Data Source={databasePath}"));
         builder.Services.AddSingleton<ProcessEventQueryService>();

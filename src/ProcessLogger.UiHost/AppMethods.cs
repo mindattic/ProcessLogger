@@ -18,6 +18,7 @@ public sealed class AppMethods(
     RepeatFailureGate failureGate,
     ISettingsStore<ProcessLoggerOptions> settingsStore,
     OpenVaultSettings openSettings,
+    TourMode tour,
     ILogger<AppMethods> logger) : IProcessLoggerMethods
 {
     private const int DefaultTake = 100;
@@ -60,6 +61,7 @@ public sealed class AppMethods(
     public async Task<ProcessloggerExportCsvResult> ExportCsvAsync(ProcessloggerExportCsvParams parameters, CancellationToken cancellationToken)
     {
         var fileName = Path.GetFileName(parameters.Path);
+        if (tour.Enabled) return new ProcessloggerExportCsvResult(fileName);
         try
         {
             await ArtifactWriter.WriteTextAsync(Path.GetDirectoryName(parameters.Path)!, fileName, parameters.Csv, ChosenFile);
@@ -75,6 +77,9 @@ public sealed class AppMethods(
     /// <summary>The cog: ProcessLogger's tab in MindAttic.Vault.Desktop, where the settings are edited and saved.</summary>
     public Task<ProcessloggerSettingsOpenResult> SettingsOpenAsync(ProcessloggerSettingsOpenParams parameters, CancellationToken cancellationToken)
     {
+        if (tour.Enabled)
+            return Task.FromResult(new ProcessloggerSettingsOpenResult("Tour: the refresh interval and theme are set in MindAttic Vault."));
+
         var message = openSettings(ProcessLoggerOptions.AppId)
             ? "Opened ProcessLogger's settings in MindAttic Vault. Saved changes apply when you switch back here."
             : $"MindAttic Vault isn't installed; edit {settingsStore.FilePath} instead.";
