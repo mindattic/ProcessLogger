@@ -43,6 +43,16 @@ public sealed class ProcessLoggerOptions
     [SettingRange(0, 10000)]
     public int ReconcileWindowMs { get; set; } = 250;
 
+    /// <summary>How often the logger stamps its heartbeat file (PL-T119).</summary>
+    [Setting("Heartbeat (seconds)", Group = "Capture", Order = 3,
+        Help = "How often the logger records that it is alive. The viewer calls the logger stopped once two heartbeats are missed.")]
+    [SettingRange(5, 3600)]
+    public int HeartbeatSeconds { get; set; } = 30;
+
+    /// <summary><see cref="HeartbeatSeconds"/> held to its range.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int EffectiveHeartbeatSeconds => Math.Clamp(HeartbeatSeconds, 5, 3600);
+
     public const int MinRefreshIntervalSeconds = 1;
     public const int MaxRefreshIntervalSeconds = 1200;
 

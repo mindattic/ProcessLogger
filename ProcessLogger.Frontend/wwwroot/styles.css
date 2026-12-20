@@ -173,6 +173,15 @@ input:focus-visible, select:focus-visible, button:focus-visible {
   color: var(--accent);
 }
 
+.logger-status {
+  margin-right: auto;
+}
+
+.logger-status.stopped {
+  color: var(--error);
+  font-weight: 600;
+}
+
 /* ---- grid ---- */
 
 .grid-wrap {

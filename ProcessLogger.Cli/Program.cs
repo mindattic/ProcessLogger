@@ -58,6 +58,7 @@ builder.Services.AddSingleton<ProcessWatcherService>();
 builder.Services.AddSingleton<FocusWatcherService>();
 
 builder.Services.AddHostedService<ProcessLoggerHostedService>();
+builder.Services.AddHostedService<HeartbeatService>();
 
 var host = builder.Build();
 await host.RunAsync();

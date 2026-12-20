@@ -555,8 +555,16 @@
   var refreshTimer = null;
   function restartRefreshTimer(seconds) {
     if (refreshTimer) clearInterval(refreshTimer);
-    refreshTimer = setInterval(function () { queryEntity('process'); queryEntity('focus'); }, seconds * 1000);
+    refreshTimer = setInterval(function () { queryEntity('process'); queryEntity('focus'); post('getLoggerStatus'); }, seconds * 1000);
   }
+
+  // ---- logger status (PL-T119): the host reads the logger's heartbeat file on every refresh.
+  window.processLogger.onLoggerStatus = function (status) {
+    var el = $('logger-status');
+    el.textContent = status.state === 'Running' ? 'Logger running' : 'Logger stopped';
+    el.title = status.message || '';
+    el.className = 'logger-status ' + (status.state === 'Running' ? 'running' : 'stopped');
+  };
 
   function applyTheme(mode) {
     if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
@@ -587,5 +595,6 @@
     queryEntity('process');
     queryEntity('focus');
     post('ready');
+    post('getLoggerStatus');
   });
 })();

@@ -13,6 +13,7 @@ using MindAttic.Vault.Settings;
 using ProcessLogger.Core.Logging;
 using ProcessLogger.Core.Options;
 using ProcessLogger.Core.Query;
+using ProcessLogger.Core.Status;
 
 namespace ProcessLogger.Frontend;
 
@@ -84,6 +85,19 @@ public partial class MainWindow : Window
         await PostAsync("onSettingsStatus", new { message });
     }
 
+    /// <summary>Whether the logger is recording (PL-T119); a stopped logger is logged once per stop, not every refresh.</summary>
+    private async Task HandleGetLoggerStatusAsync()
+    {
+        var options = ProcessLoggerOptions.Load();
+        var status = LoggerStatus.Evaluate(
+            LoggerHeartbeat.Read(options.EffectiveDatabasePath), options.EffectiveHeartbeatSeconds, DateTime.UtcNow);
+        if (status.State == LoggerState.Running)
+            _failureGate.Succeeded("loggerStatus");
+        else if (_failureGate.ShouldLog("loggerStatus", $"{status.State} {status.SinceUtc:O}"))
+            _logger.LogWarning("The logger is not recording: {Status}", status.Message);
+        await PostAsync("onLoggerStatus", status);
+    }
+
     private async Task InitializeBrowserAsync()
     {
         var userDataFolder = Path.Combine(
@@ -146,6 +160,9 @@ public partial class MainWindow : Window
                     break;
                 case "openSettings":
                     await HandleOpenSettingsAsync();
+                    break;
+                case "getLoggerStatus":
+                    await HandleGetLoggerStatusAsync();
                     break;
                 case "jsError":
                     _logger.LogError("Viewer script error: {Message} ({Source})",

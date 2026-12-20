@@ -60,6 +60,12 @@ ProcessLogger is watching. Press Ctrl+C to stop.
 
 Leave the logger running, reproduce the problem, then switch to the viewer and filter.
 
+To have it record all the time, register it at logon once (PL-T119): `powershell -ExecutionPolicy Bypass -File .\register-logon.ps1 -Start` (one UAC prompt). That adds the task `\MindAttic\ProcessLogger\Logger` for your account: the deployed `ProcessLogger.Cli.exe`, elevated and windowless (`conhost --headless`), at every logon, no time limit, restarted every minute if it fails, never two at once. `-Remove` takes it away. MindAttic.Scheduler can't hold this job: its tasks run with limited rights, and the logger needs administrator rights.
+
+### Is the logger running?
+
+The logger stamps `logger.json` beside the database every heartbeat (process id, start time, last beat) and marks it stopped on a clean exit. The viewer reads it on every auto-refresh and shows **Logger running** or, in red, **Logger stopped** at the top left (hover for when it stopped). A logger whose heartbeat is older than two intervals, or whose process is gone, counts as stopped. The viewer logs a warning to MindAttic.Log once per stop, and the logger logs one at start for the time nothing was recorded since its last heartbeat.
+
 ## Configuration
 
 Settings live in MindAttic Vault, per machine, in `%LOCALAPPDATA%\MindAttic\ProcessLogger\settings.json`, and are edited on ProcessLogger's tab in MindAttic.Vault.Desktop (the viewer's cog opens it). The first start writes the defaults and a `settings.manifest.json` beside them so the tab can render; `ProcessLogger.Cli.exe --write-settings-manifest` does the same and exits.
@@ -69,6 +75,7 @@ Settings live in MindAttic Vault, per machine, in `%LOCALAPPDATA%\MindAttic\Proc
 | Capture sources (`enabledSources`) | Both | `None`, `Etw`, `Wmi` or `Both`; `None` records nothing | next logger start |
 | Database file (`databasePath`) | empty | SQLite file the logger writes and the viewer reads; empty means `%LOCALAPPDATA%\MindAttic\ProcessLogger\processlogger.db` | next start of each app |
 | Reconcile window (ms) (`reconcileWindowMs`) | 250 | 0 to 10000; how long to wait for the second source to confirm a PID before writing a single-source row | next logger start |
+| Heartbeat (seconds) (`heartbeatSeconds`) | 30 | 5 to 3600; how often the logger stamps `logger.json`; the viewer calls it stopped after two missed beats | next logger start; the viewer's next refresh |
 | Auto-refresh (seconds) (`refreshIntervalSeconds`) | 3 | 1 to 1200; how often the viewer re-reads the database | when you switch back to the viewer |
 | Theme (`theme`) | System | `System`, `Light` or `Dark` for the viewer | when you switch back to the viewer |
 
