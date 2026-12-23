@@ -27,9 +27,10 @@
     <ProjectReference Include="..\..\ProcessLogger.Core\ProcessLogger.Core.csproj" />
   </ItemGroup>
 
-  <!-- Contract\*.g.cs are generated from the Electron app's contract.ts (mindattic-contract) before each build. -->
+  <!-- Contract\*.g.cs are generated from the Electron app's contract.ts (mindattic-contract) before each build.
+       A fresh checkout has no node_modules yet, so the build installs them first (npm ci, from the lockfile and kit\). -->
   <Target Name="GenerateContract" BeforeTargets="BeforeBuild" Inputs="$(ElectronApp)\contract.ts" Outputs="Contract\ProcessLogger.Contract.g.cs;Contract\ProcessLogger.Methods.g.cs">
-    <Error Condition="!Exists('$(ContractGenerator)')" Text="Run npm install in $(ElectronApp) first: the contract is generated with its mindattic-contract." />
+    <Exec Condition="!Exists('$(ContractGenerator)')" Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ElectronApp)" />
     <Exec Command="node &quot;$(ContractGenerator)&quot; &quot;$(ElectronApp)\contract.ts&quot; --out Contract" />
   </Target>
 
