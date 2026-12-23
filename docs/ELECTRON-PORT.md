@@ -89,3 +89,73 @@ The page posts `{ action, ... }` with `window.chrome.webview.postMessage` (`app.
 | `onError` | an invalid filter (`ArgumentException`), a failed export, a handler that threw | the call's JSON-RPC error; the once-per-message logging (`_lastLoggedError`, PL-T73) stays in the UiHost |
 | `applySettings` | page ready, and window activation when the Vault settings changed | state path `processlogger.settings` (`refreshSeconds`, `theme`), published at start and patched when the Vault settings file changes |
 | `onSettingsStatus` | after `openSettings` | the result of `settings.open` |
+
+## Parity
+
+Every behaviour of the WPF viewer (`wwwroot/app.js`, `MainWindow.xaml.cs`), where the Electron app does it, and what
+checks it. **e2e** is a test in `src/ProcessLogger.Electron/e2e/viewer.spec.ts` (`npm run test:e2e` in
+`src/ProcessLogger.Electron`, with ProcessLogger closed), **host** is `tests/ProcessLogger.UiHost.Tests/AppMethodsTests.cs`,
+**unit** is `src/ProcessLogger.Electron/test/csv.test.ts`. A box is ticked when its check has passed on the built app;
+the spec was written with PL-T115 and has not been run yet, so none is ticked.
+
+### Window and tabs
+
+| Done | WPF viewer | Electron viewer | Checked by |
+|---|---|---|---|
+| [ ] | One window titled `ProcessLogger`, 1200 x 700 | `src/main/index.ts` | e2e "opens as ProcessLogger..." |
+| [ ] | `Processes` and `Focus` tabs, Processes first; each keeps its filters, sort and rows | `ViewerPage.tsx` (`Tabs`, `keepMounted`) | e2e "the Focus tab has its own filters..." |
+| [ ] | Logger running or stopped, with the reason as tooltip, read on every refresh (`onLoggerStatus`) | `ViewerPage.tsx`, `LoggerStatusPublisher.cs` | e2e "the logger's status follows its heartbeat" |
+| [ ] | Script errors are logged (`jsError`) | the kit's renderer error reporting | no test; read in the code only |
+
+### Filter bar (both tabs)
+
+| Done | WPF viewer | Electron viewer | Checked by |
+|---|---|---|---|
+| [ ] | Include and Exclude by name, blank means no filter | `FilterBar.tsx`, `AppMethods.ReadFilter` | e2e "include, exclude and match..."; host |
+| [ ] | Match: Partial text, Exact string, Regex | `FilterBar.tsx` | e2e "include, exclude and match..."; host |
+| [ ] | An invalid regex shows `Invalid filter: ...` and keeps the rows; it clears once the query works | `EventTab.tsx`, `AppMethods.Fail` | e2e "include, exclude and match..."; host |
+| [ ] | Last: 50, 100 (default), 200, 500, and 1000 on Processes only | `ProcessesPage.tsx`, `FocusPage.tsx` | e2e "Last offers..." and "the Focus tab..." |
+| [ ] | Refresh queries now with what the bar says | `EventTab.tsx` | e2e "include, exclude and match..." |
+| [ ] | Reset sort: back to newest first | `EventTab.tsx` | e2e "a header click sorts..." |
+
+### Grid (both tabs)
+
+| Done | WPF viewer | Electron viewer | Checked by |
+|---|---|---|---|
+| [ ] | The same columns in the same order, newest first; UTC times to the millisecond, memory in KB, `(blank)` for nothing | `csv.ts` `ENTITIES` | e2e "opens as ProcessLogger..."; unit |
+| [ ] | A header click sorts descending, a second flips it, with ▼ or ▲ | `EventTable.tsx` | e2e "a header click sorts..." |
+| [ ] | The database sorts the whole record before it takes the rows; other columns order the loaded rows, and the tooltip says which | `csv.ts` `serverSort`, `AppMethods.ReadSort` | e2e "a header click sorts..."; host |
+| [ ] | ▾ opens a checklist of every value the record holds: search, All, None; the button shows an active filter | `EventTable.tsx` `ValueFilter`, `ColumnValuesService` | e2e "a column's checklist..."; unit; host |
+| [ ] | On a time column ▾ offers Any time or within 1, 2, 3, 4, 5, 10, 20, 30, 60 minutes | `EventTable.tsx` `TimeFilter` | e2e "a time column filters..."; unit |
+| [ ] | A click outside closes the filter list | the kit's `Popover` | e2e "a column's checklist..." |
+| [ ] | Dragging a header's edge resizes the column, and the width survives a restart | the kit's `DataGrid` (`persistKey`) | e2e "a column's width is kept..." |
+
+### Export, settings and refresh
+
+| Done | WPF viewer | Electron viewer | Checked by |
+|---|---|---|---|
+| [ ] | Export CSV opens a Save dialog titled `Export to CSV` suggesting `processlogger-<tab>-<date>.csv`; cancelling does nothing | `EventTab.tsx`, the kit's `saveFile` | e2e "Export CSV suggests..." |
+| [ ] | The file holds the rows on screen, filtered and sorted, then `Exported to <file>.` | `csv.ts` `buildCsv`, `AppMethods.ExportCsvAsync` | e2e "Export CSV writes..."; unit; host |
+| [ ] | A failed write shows `Export failed: ...` | `EventTab.tsx`, `AppMethods.ExportCsvAsync` | e2e "Export CSV writes..." |
+| [ ] | Both tabs re-query by themselves every few seconds (Vault setting, 3 s by default) | `EventTab.tsx`, `SettingsStatePublisher.cs` | e2e "saved settings apply at once..." (Processes; Focus shares the code) |
+| [ ] | Theme from Vault: System, Light or Dark. WPF applied a change when its window was activated; Electron applies it when the file is saved | `ViewerPage.tsx`, `SettingsStatePublisher.cs` | e2e "saved settings apply at once..." (Light, Dark); host |
+| [ ] | The cog's tooltip names the interval and theme | `ViewerPage.tsx` | e2e "the cog names..." |
+| [ ] | The cog opens ProcessLogger's tab in MindAttic Vault and says so, or names the file to edit when Vault isn't installed | `AppMethods.SettingsOpenAsync` | host (Vault not installed); **owner**: click the cog outside a tour, since a test would open the real Vault |
+| [ ] | A failure that repeats on every refresh is logged once | `AppMethods.Fail`, `RepeatFailureGate` | `ProcessLogger.Tests/RepeatFailureGateTests.cs` |
+
+### Differences
+
+Found by reading both versions. Each needs the owner's yes, or a fix, before the WPF viewer goes.
+
+| Accepted | WPF viewer | Electron viewer |
+|---|---|---|
+| [ ] | Text in the grid can be selected and copied | It can't: the kit's `DataGrid` sets `user-select: none` on its rows. A click selects the row; Export CSV is the only way to get text out |
+| [ ] | Several viewers can be open at once | One: a second start focuses the first |
+| [ ] | No smallest window size; columns shrink to 40 px | The kit's 640 x 400 smallest window; columns shrink to 48 px |
+| [ ] | A checklist change shows in the grid when the list closes | It shows at once |
+| [ ] | Columns stay in order | They can also be dragged into another order, which is kept |
+
+### Sign-off
+
+- [ ] Every row above is ticked or accepted, and `ProcessLogger.Frontend` can be deleted (PL-T116).
+  Owner: ________  Date: ________
