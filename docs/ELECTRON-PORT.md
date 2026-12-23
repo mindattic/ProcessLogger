@@ -149,7 +149,7 @@ Found by reading both versions. Each needs the owner's yes, or a fix, before the
 
 | Accepted | WPF viewer | Electron viewer |
 |---|---|---|
-| [ ] | Text in the grid can be selected and copied | It can't: the kit's `DataGrid` sets `user-select: none` on its rows. A click selects the row; Export CSV is the only way to get text out |
+| [ ] | Text in the grid can be selected and copied; rows can't be selected | Text can be selected and copied too. Also, a click selects a row, Shift+click or Ctrl+click several, and Ctrl+C copies the selected rows as tab-separated lines |
 | [ ] | Several viewers can be open at once | One: a second start focuses the first |
 | [ ] | No smallest window size; columns shrink to 40 px | The kit's 640 x 400 smallest window; columns shrink to 48 px |
 | [ ] | A checklist change shows in the grid when the list closes | It shows at once |

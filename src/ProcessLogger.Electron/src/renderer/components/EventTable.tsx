@@ -121,7 +121,7 @@ export function EventTable({ prefix, rows, loading, sort, onSortChange, filters,
         columns={columns}
         rowKey={(row) => String(row.id)}
         showFilters={false}
-        selectionMode="single"
+        selectionMode="multiple"
         persistKey={`processlogger-columns-${prefix}`}
         label={prefix === "process" ? "Processes" : "Focus"}
         emptyText={loading ? "Loading..." : "No rows"}
