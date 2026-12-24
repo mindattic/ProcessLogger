@@ -50,7 +50,7 @@ cd ProcessLogger
 powershell -ExecutionPolicy Bypass -File .\run.ps1 -Redeploy -RunRelease
 ```
 
-`run.bat` (or `run.ps1`) opens the MindAttic standard run menu (the shared `deploy-lib.ps1`): `1) Redeploy` builds the Electron viewer (`ProcessLogger.Electron.exe` and its UiHost), the logger and the WPF viewer in Release and deploys them to `<Release folder>\ProcessLogger` (`R:\Apps\ProcessLogger` here; what `/release` does), `2) Run Debug` runs `npm run dev` in `src\ProcessLogger.Electron`, `3) Run Release` opens the viewer from the deploy folder, and `13` is Deploy & Run. Switches skip the menu: `-Redeploy`, `-RunDebug`, `-RunRelease`, `-DryRun`. Point a desktop shortcut at the repo's `run.bat`.
+`run.bat` (or `run.ps1`) opens the MindAttic standard run menu (the shared `deploy-lib.ps1`): `[1] Run` opens the viewer from the deploy folder, `[2] Redeploy` builds the Electron viewer (`ProcessLogger.Electron.exe` and its UiHost), the logger and the WPF viewer in Release and deploys them to `<Release folder>\ProcessLogger` (`R:\Apps\ProcessLogger` here; what `/release` does), and `21` is Redeploy, then Run. Switches skip the menu: `-Redeploy`, `-RunRelease`, `-RunDebug` (`npm run dev` in `src\ProcessLogger.Electron`; not on the menu), `-DryRun`. Point a desktop shortcut at the repo's `run.bat`.
 
 Start the logger from the deploy folder: `ProcessLogger.Cli.exe`. Windows shows a UAC prompt for it, because it is marked `requireAdministrator` in its manifest. When it is running, the logger console shows:
 
